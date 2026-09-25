@@ -1,0 +1,72 @@
+name: shepherd-demo
+services:
+  demo-secrets:
+    image: python:3.12-slim
+    volumes: ["demo-secrets:/keys"]
+    command:
+      - python
+      - -c
+      - |
+        import os, secrets, pathlib
+        for name in ("ai", "cookie", "callback"):
+            path = pathlib.Path("/keys", name)
+            if not path.exists():
+                path.write_text(secrets.token_hex(32))
+                path.chmod(0o444)
+  intelligence:
+    build: services/intelligence
+    depends_on:
+      demo-secrets: {condition: service_completed_successfully}
+    volumes: ["demo-secrets:/keys:ro"]
+    command: ["sh", "-ec", "export AI_SERVICE_TOKEN=$$(cat /keys/ai); exec uvicorn app.main:app --host 0.0.0.0 --port 8001 --no-access-log"]
+    environment:
+      ALLOW_EXTERNAL_AI: "false"
+      ALLOW_EXTERNAL_IMAGE_AI: "false"
+    ports: ["127.0.0.1:8001:8001"]
+    healthcheck:
+      test: ["CMD","python","-c","import urllib.request; urllib.request.urlopen('http://localhost:8001/health')"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+  api:
+    build: services/api
+    depends_on:
+      intelligence: {condition: service_healthy}
+    volumes: ["demo-secrets:/keys:ro"]
+    command: ["sh","-ec","export AI_SERVICE_TOKEN=$$(cat /keys/ai) PARTNER_WEBHOOK_SECRET=$$(cat /keys/callback); exec uvicorn app.main:app --host 0.0.0.0 --port 8000 --no-access-log"]
+    ports: ["127.0.0.1:8000:8000"]
+    environment:
+      APP_ENV: development
+      ALLOW_MOCK_AUTH: "true"
+      USE_IN_MEMORY_ADAPTER: "true"
+      AI_SERVICE_URL: http://intelligence:8001
+      NOTIFICATION_PROVIDER: mock
+      HELPLINE_PROVIDER: mock
+      REDIS_URL: ${REDIS_URL:-}
+    healthcheck:
+      test: ["CMD","python","-c","import urllib.request; urllib.request.urlopen('http://localhost:8000/ready')"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+  web:
+    build: apps/web
+    depends_on:
+      api: {condition: service_healthy}
+    volumes: ["demo-secrets:/keys:ro"]
+    command: ["sh","-ec","export DEMO_COOKIE_SECRET=$$(cat /keys/cookie); exec npm start -- -H 0.0.0.0"]
+    ports: ["127.0.0.1:3000:3000"]
+    healthcheck:
+      test: ["CMD","node","-e","fetch('http://127.0.0.1:3000/').then(r=>process.exit(r.ok?0:1))"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+  redis:
+    image: redis:7-alpine
+    profiles: ["redis"]
+    healthcheck:
+      test: ["CMD","redis-cli","ping"]
+      interval: 5s
+      timeout: 2s
+      retries: 10
+volumes:
+  demo-secrets:

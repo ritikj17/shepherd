@@ -1,0 +1,2 @@
+# Historical, deterministic test-only JWT signing fixture. Current tests generate an ephemeral secret.
+826ee9eefe29dd6159715c7b36a762dcb9511884:services/api/tests/conftest.py:generic-api-key:18
