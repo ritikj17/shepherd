@@ -1,0 +1,21 @@
+name: Browser and accessibility
+on: [push, pull_request]
+permissions: {contents: read}
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version-file: .nvmrc}
+      - uses: actions/setup-python@v5
+        with: {python-version-file: .python-version}
+      - run: docker compose up --build --wait web
+      - run: |
+          pip install -r services/api/requirements.lock
+          python scripts/seed_demo.py
+          python scripts/seed_demo.py --smoke
+      - run: npm ci && npx playwright install --with-deps chromium && npx playwright test
+        working-directory: apps/web
+      - if: always()
+        run: docker compose down -v
