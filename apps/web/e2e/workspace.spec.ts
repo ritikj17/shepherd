@@ -1,0 +1,190 @@
+import { expect, test, type Page } from "@playwright/test";
+import AxeBuilder from "@axe-core/playwright";
+
+async function login(page:Page){
+  await page.goto("/login");
+  await page.getByRole("button",{name:"1-Click Demo Login"}).click();
+  await expect(page).toHaveURL(/dashboard/);
+}
+
+test("referral, partner receipt, user status and revocation",async ({page,request})=>{
+  await login(page);
+  const response=await request.post("http://localhost:8000/api/v1/incidents",{headers:{Authorization:"Bearer mock-user-demo"},
+    data:{title:"Browser referral fixture",description:"Synthetic incident.",category:"other",occurred_at:new Date().toISOString()}});
+  expect(response.status()).toBe(201);
+  const id=(await response.json()).id;
+  await page.goto("/incidents/"+id);
+  await page.getByText("Refer to a helpline",{exact:true}).click();
+  await page.getByLabel("I consent to sharing").check();
+  await page.getByRole("button",{name:"Send referral"}).click();
+  const reference=await page.getByText(/^SH-[A-F0-9]{12}$/).textContent();
+  await page.goto("/partner");
+  await page.getByRole("button",{name:"Enter as demo case worker"}).click();
+  await page.getByLabel("Search reference").fill(reference!);
+  await page.getByRole("button",{name:reference!}).click();
+  await page.getByRole("button",{name:"Acknowledge",exact:true}).click();
+  await expect(page.getByRole("heading",{name:reference+" · acknowledged"})).toBeVisible();
+  await page.goto("/incidents/"+id);
+  await page.getByText("Refer to a helpline",{exact:true}).click();
+  await expect(page.getByRole("article").filter({hasText:reference!})).toContainText("acknowledged");
+  await page.getByRole("button",{name:"Revoke sharing"}).click();
+  await expect(page.getByRole("article").filter({hasText:reference!})).toContainText("revoked");
+});
+
+test("demo gate and quick exit",async ({page,context})=>{
+  await context.addCookies([{name:"shepherd_demo_session",value:"1",url:"http://localhost:3000"}]);
+  await page.goto("/dashboard");await expect(page).toHaveURL(/login/);
+  await login(page);
+  const cookie=(await context.cookies()).find(c=>c.name==="shepherd_demo_session");
+  expect(cookie?.httpOnly).toBe(true);
+  await page.route("https://www.wikipedia.org/**",route=>route.fulfill({body:"Neutral destination"}));
+  await page.keyboard.press("Escape");await page.keyboard.press("Escape");await page.keyboard.press("Escape");
+  await expect(page).toHaveURL("https://www.wikipedia.org/");
+});
+
+for(const path of ["/login","/dashboard","/incidents/new","/relay/demo-rescue","/partner"]){
+  test("accessibility "+path,async ({page})=>{
+    if(!["/login","/relay/demo-rescue"].includes(path))await login(page);
+    await page.goto(path);
+    if(path==="/partner")await page.getByRole("button",{name:"Enter as demo case worker"}).click();
+    if(path==="/relay/demo-rescue")await expect(page.getByText("Loading SHEPHERD Rescue Relay...")).toHaveCount(0);
+    await page.locator("h1,h2").first().waitFor();
+    const scan=await new AxeBuilder({page}).withTags(["wcag2a","wcag2aa","wcag21a","wcag21aa","wcag22aa"]).analyze();
+    expect(scan.violations.filter(v=>["serious","critical"].includes(v.impact||"")).map(v=>({id:v.id,
+      nodes:v.nodes.map(n=>({target:n.target,why:n.failureSummary})).slice(0,20)}))).toEqual([]);
+  });
+}
+
+test("a recipient compares original bytes with a printed digest without signing in", async ({page}) => {
+  await page.goto("/verify");
+  await page.getByLabel("Evidence file").setInputFiles({name: "example.txt", mimeType: "text/plain", buffer: Buffer.from("abc")});
+  await page.getByLabel("Recorded SHA-256 digest").fill("ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad");
+  await page.getByRole("button", {name: "Compare file"}).click();
+  await expect(page.getByRole("status")).toContainText("Match.");
+  await page.getByLabel("Recorded SHA-256 digest").fill("0".repeat(64));
+  await page.getByRole("button", {name: "Compare file"}).click();
+  await expect(page.getByRole("status")).toContainText("Mismatch.");
+});
+
+test("owner creates and edits an incident, verifies and removes an image, then deletes the incident", async ({page}) => {
+  await login(page);
+  await page.goto("/incidents/new");
+  await page.getByLabel("Title", {exact:true}).fill("Synthetic browser journey");
+  await page.getByLabel("Description", {exact:true}).fill("A synthetic incident created during an automated rehearsal.");
+  await page.getByRole("combobox", {name:"Category"}).click();
+  await page.getByRole("option").last().click();
+  await page.getByRole("button", {name:"Save incident"}).click();
+  await expect(page).toHaveURL(/\/incidents\/[\da-f-]{36}$/);
+  const incidentUrl = page.url();
+  await page.getByRole("link", {name:"Edit", exact:true}).click();
+  await page.getByLabel("Title", {exact:true}).fill("Updated synthetic browser journey");
+  await page.getByRole("button", {name:"Save changes"}).click();
+  await expect(page.getByRole("heading", {name:"Updated synthetic browser journey"})).toBeVisible();
+  await page.goto("/evidence?incident="+incidentUrl.split("/").pop());
+  const image = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jQ7sAAAAASUVORK5CYII=", "base64");
+  await page.locator('input[capture="environment"]').setInputFiles({name:"rehearsal.png", mimeType:"image/png", buffer:image});
+  await expect(page.getByText("Photo Evidence uploaded and compared")).toBeVisible();
+  await page.getByRole("button",{name:"Verify hash"}).click();
+  await expect(page.getByText("Matches recorded reference")).toBeVisible();
+  page.once("dialog", dialog => dialog.accept());
+  await page.getByRole("button",{name:"Delete evidence"}).click();
+  await expect(page.getByRole("button",{name:"Verify hash"})).toHaveCount(0);
+  await page.goto(incidentUrl);
+  await page.getByRole("button",{name:"More actions"}).click();
+  await page.getByRole("menuitem",{name:"Delete incident"}).click();
+  await page.getByRole("dialog").getByRole("button",{name:"Delete incident"}).click();
+  await expect(page).toHaveURL(/\/incidents$/);
+});
+
+test("device privacy preferences lock the returning tab and the owner can export records", async ({page}) => {
+  await login(page);
+  await page.goto("/settings");
+  const download = page.waitForEvent("download");
+  await page.getByRole("button", {name:"Export account records"}).click();
+  expect((await download).suggestedFilename()).toMatch(/\.json$/);
+  await page.getByLabel(/Discreet title/i).check();
+  await page.getByLabel("New device PIN").fill("458296");
+  await page.getByRole("button",{name:"Save device preferences"}).click();
+  await expect(page.getByText("Device preferences saved.")).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole("heading",{name:"Notes",exact:true})).toBeVisible();
+  await page.getByLabel("Device PIN",{exact:true}).fill("458296");
+  await page.getByRole("button",{name:"Unlock",exact:true}).click();
+  await expect(page.getByRole("button",{name:"Export account records"})).toBeVisible();
+});
+
+test("analysis consent, pattern retrieval and an informational PDF use the selected incident", async ({page}) => {
+  await login(page);
+  await page.goto("/threatlens");
+  const consent = page.getByLabel("Allow Google Gemini to process incident text", {exact:false});
+  await expect(consent).not.toBeChecked();
+  for (const permitted of [false,true]) {
+    await consent.setChecked(permitted);
+    const completed = page.waitForResponse(r => r.url().endsWith("/analysis") && r.request().method() === "POST");
+    await page.getByRole("button",{name:"Run analysis"}).click();
+    const response = await completed;
+    expect(response.ok()).toBe(true);
+    expect(response.request().postDataJSON().allow_external_ai).toBe(permitted);
+    expect((await response.json()).limitations.length).toBeGreaterThan(0);
+  }
+  const graph = page.waitForResponse(r => r.url().includes("/api/v1/graph/") && r.ok());
+  await page.goto("/patterns");
+  expect(Array.isArray((await (await graph).json()).edges)).toBe(true);
+  await page.goto("/justicebridge");
+  await page.getByRole("button", {name:"Generate report"}).click();
+  const received = page.waitForEvent("download");
+  await page.getByRole("button", {name:"Download report",exact:true}).click();
+  expect((await received).suggestedFilename()).toMatch(/\.pdf$/);
+});
+
+test("a recipient accepts an invitation, the owner checks in and the recipient can opt out", async ({page}) => {
+  await login(page);
+  await page.goto("/safecircle");
+  await page.getByRole("button",{name:"Add contact",exact:true}).first().click();
+  const dialog = page.getByRole("dialog");
+  const name = "Synthetic contact " + Date.now();
+  await dialog.getByLabel("Name",{exact:true}).fill(name);
+  await dialog.getByLabel("Email address").fill("rehearsal@example.test");
+  await dialog.getByLabel("This person has agreed to be listed").check();
+  await dialog.getByRole("button", {name:"Add contact"}).click();
+  const invitation = await page.getByRole("link",{name:/simulated recipient invitation/}).getAttribute("href");
+  await page.goto(invitation!);
+  await page.getByRole("button", {name:"Accept alerts"}).click();
+  await expect(page.getByText("Alerts enabled.",{exact:false})).toBeVisible();
+  await page.goto("/safecircle");
+  await page.getByRole("combobox",{name:"Trusted contact", exact:true}).click();
+  await page.getByRole("option",{name,exact:true}).click();
+  await page.getByLabel("I consent to this check-in session").check();
+  const started = page.waitForResponse(r => r.url().endsWith("/safety-sessions") && r.request().method() === "POST");
+  await page.getByRole("button",{name:"Start safety session"}).click();
+  const session = await started;
+  expect(session.ok()).toBe(true);
+  const checkedIn = page.waitForResponse(r => r.url().endsWith("/checkin") && r.ok());
+  await page.getByRole("button",{name:/safe — check in/}).first().click();
+  expect((await (await checkedIn).json()).status).toBe("checked_in");
+  await page.goto(invitation!);
+  await page.getByRole("button",{name:"Stop alerts"}).click();
+  await expect(page.getByText("Alerts stopped.")).toBeVisible();
+});
+
+test("synthetic journey verification, Silent Assist receipt and relay expiry", async ({page,request}) => {
+  expect((await (await request.get("http://localhost:8000/ready")).json()).synthetic_demo).toBe(true);
+  await login(page);
+  await page.goto("/sentinel");
+  const end = page.getByRole("button",{name:"End Journey Safely"});
+  const simulator = page.getByRole("tab",{name:"Interactive Demo Simulator"});
+  await end.or(simulator).first().waitFor();
+  if (await end.isVisible()) await end.click();
+  await simulator.click();
+  await page.getByRole("button",{name:"Simulate Detour"}).click();
+  const response = page.waitForResponse(r => r.url().includes("/verifications/") && r.url().endsWith("/respond"));
+  await page.getByRole("button",{name:/Yes, I'm Safe/i}).click();
+  expect((await response).ok()).toBe(true);
+  await end.click();
+  await simulator.click();
+  const received = page.waitForResponse(r => r.url().includes("/relay/") && r.url().endsWith("/acknowledge"));
+  await page.getByRole("button",{name:"Simulate Distress"}).click();
+  expect((await received).ok()).toBe(true);
+  await page.goto("/relay/demo-expired");
+  await expect(page.getByText(/relay link has expired/i)).toBeVisible();
+});
