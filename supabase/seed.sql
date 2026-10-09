@@ -1,0 +1,2 @@
+-- Application fixtures are created through the core API by scripts/seed_demo.py.
+-- Production Auth and Storage are provisioned separately from synthetic data.
