@@ -328,7 +328,7 @@ export function JusticeBridgeView() {
         actions={<MockDataBadge />}
       />
 
-      {effectiveIncidentId && <ReferralForm key={effectiveIncidentId} incidentId={effectiveIncidentId} />}
+      {process.env.NEXT_PUBLIC_PARTNER_PORTAL_ENABLED !== "false" && effectiveIncidentId && <ReferralForm key={effectiveIncidentId} incidentId={effectiveIncidentId} />}
       {incidentsQuery.error ? (
         <ErrorState
           title="Incidents could not be loaded"

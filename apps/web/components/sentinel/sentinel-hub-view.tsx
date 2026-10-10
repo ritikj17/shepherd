@@ -155,18 +155,18 @@ export function SentinelHubView() {
       {/* Header */}
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <h1 className="text-2xl font-bold tracking-tight text-zinc-900 dark:text-zinc-50">
               Sentinel Safety Monitoring
             </h1>
-            <Badge className="bg-linear-to-r from-[#C65D89] to-[#DF8EAF] text-white border-0 font-medium">Live AI Protection</Badge>
+            <Badge className="bg-secondary text-secondary-foreground border-0 font-medium">Foreground monitoring</Badge>
           </div>
           <p className="text-xs text-zinc-600 dark:text-zinc-400">
             Detect unusual patterns. Verify distress. Coordinate help.
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           {activeSession && !liveIncidentId && (
             <Button
               type="button"

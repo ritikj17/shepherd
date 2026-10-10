@@ -68,7 +68,7 @@ export function ConfirmDialog({
         </DialogHeader>
 
         {error ? (
-          <div className="flex items-start gap-2 rounded-md border border-[#D94B5B]/25 bg-[#D94B5B]/10 px-3 py-2 text-sm text-[#a12639]">
+          <div className="flex items-start gap-2 rounded-md border border-[#D94B5B]/25 bg-[#D94B5B]/10 px-3 py-2 text-sm text-[#a12639] dark:text-[#ffbdc6]">
             <AlertTriangle className="mt-0.5 size-4 shrink-0 text-[#a12639]" />
             <p>{error}</p>
           </div>

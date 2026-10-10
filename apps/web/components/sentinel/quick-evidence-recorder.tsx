@@ -141,7 +141,7 @@ export function QuickEvidenceRecorder({
             <ShieldCheck className="size-5 text-emerald-600 dark:text-emerald-500" />
             <CardTitle className="text-base font-semibold">Quick Evidence Capture</CardTitle>
           </div>
-          <span className="text-[11px] font-mono text-zinc-500">Image integrity check</span>
+          <span className="text-[11px] font-mono text-zinc-600 dark:text-zinc-300">Image integrity check</span>
         </div>
         <CardDescription className="text-xs">
           Attach a photo to the selected incident. Audio notes stay in this tab until you download them.

@@ -37,7 +37,7 @@ export function StatCard({
           </span>
         </div>
         <div className="mt-3 flex items-end justify-between gap-2">
-          <p className="text-[28px] font-bold leading-none tracking-tight tabular-nums text-[#30212A]">
+          <p className="text-[28px] font-bold leading-none tracking-tight tabular-nums text-card-foreground">
             {value}
           </p>
           {href ? (

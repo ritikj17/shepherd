@@ -11,10 +11,10 @@ const badgeVariants = cva(
       variant: {
         default: "border-transparent bg-linear-to-r from-[#C65D89] to-[#DF8EAF] text-white",
         secondary: "border-transparent bg-[#FCE7EF] text-[#873B60]",
-        outline: "border-[#F0DCE5] bg-card text-[#30212A]",
+        outline: "border-[#F0DCE5] bg-card text-card-foreground",
         muted: "border-transparent bg-[#FFF4F7] text-[#81717A]",
-        destructive: "border-[#D94B5B]/20 bg-[#D94B5B]/10 text-[#a12639]",
-        success: "border-[#36866B]/20 bg-[#36866B]/10 text-[#236b52]",
+        destructive: "border-[#D94B5B]/20 bg-[#D94B5B]/10 text-[#a12639] dark:text-[#ffbdc6]",
+        success: "border-[#36866B]/20 bg-[#36866B]/10 text-[#236b52] dark:text-[#9fe2cc]",
         warning: "border-[#D69A3D]/20 bg-[#D69A3D]/10 text-[#D69A3D]",
         info: "border-[#6587B7]/20 bg-[#6587B7]/10 text-[#6587B7]",
       },

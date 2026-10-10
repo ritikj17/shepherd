@@ -338,7 +338,7 @@ export function MonitoringView({
                   Heading to {currentSession.destination_name}
                 </CardTitle>
               </div>
-              <CardDescription className="text-xs text-zinc-500">
+              <CardDescription className="text-xs text-zinc-600 dark:text-zinc-300">
                 Mode: {currentSession.travel_mode.toUpperCase()} &bull; Corridor Radius: 200m
               </CardDescription>
             </div>
@@ -374,7 +374,7 @@ export function MonitoringView({
           {/* Telemetry Metrics */}
           <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
             <div className="rounded-lg border border-zinc-100 bg-zinc-50 p-2.5 text-center dark:border-zinc-800 dark:bg-zinc-900">
-              <div className="flex items-center justify-center gap-1 text-[11px] text-zinc-500">
+              <div className="flex items-center justify-center gap-1 text-[11px] text-zinc-600 dark:text-zinc-300">
                 <Compass className="size-3.5 text-zinc-400" />
                 <span>GPS Status</span>
               </div>
@@ -399,7 +399,7 @@ export function MonitoringView({
             </div>
 
             <div className="rounded-lg border border-zinc-100 bg-zinc-50 p-2.5 text-center dark:border-zinc-800 dark:bg-zinc-900">
-              <div className="flex items-center justify-center gap-1 text-[11px] text-zinc-500">
+              <div className="flex items-center justify-center gap-1 text-[11px] text-zinc-600 dark:text-zinc-300">
                 <Gauge className="size-3.5 text-zinc-400" />
                 <span>Speed</span>
               </div>
@@ -409,20 +409,20 @@ export function MonitoringView({
             </div>
 
             <div className="rounded-lg border border-zinc-100 bg-zinc-50 p-2.5 text-center dark:border-zinc-800 dark:bg-zinc-900">
-              <div className="flex items-center justify-center gap-1 text-[11px] text-zinc-500">
+              <div className="flex items-center justify-center gap-1 text-[11px] text-zinc-600 dark:text-zinc-300">
                 <Clock className="size-3.5 text-zinc-400" />
                 <span>Est. Arrival</span>
               </div>
               <div className="mt-1 font-semibold text-xs text-zinc-800 dark:text-zinc-200">
                 <div>{etaDate.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</div>
-                <div className="text-[10px] font-normal text-zinc-500">
+                <div className="text-[10px] font-normal text-zinc-600 dark:text-zinc-300">
                   {minutesToEta > 0 ? `in ${minutesToEta}m` : 'Overdue'}
                 </div>
               </div>
             </div>
 
             <div className="rounded-lg border border-zinc-100 bg-zinc-50 p-2.5 text-center dark:border-zinc-800 dark:bg-zinc-900">
-              <div className="flex items-center justify-center gap-1 text-[11px] text-zinc-500">
+              <div className="flex items-center justify-center gap-1 text-[11px] text-zinc-600 dark:text-zinc-300">
                 <Radio className="size-3.5 text-zinc-400" />
                 <span>Accuracy</span>
               </div>
@@ -545,7 +545,7 @@ export function MonitoringView({
                 </div>
               </Button>
             </div>
-            <p className="mt-1 text-center text-[10px] text-zinc-500">
+            <p className="mt-1 text-center text-[10px] text-zinc-600 dark:text-zinc-300">
               Hold to discreetly notify designated SafeCircle contacts with your live GPS location.
             </p>
           </div>

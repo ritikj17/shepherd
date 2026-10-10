@@ -45,7 +45,7 @@ export function BrandLockup({
         <span
           className={cn(
             "text-[15px] font-semibold tracking-[0.16em]",
-            tone === "dark" ? "text-white" : "text-[#30212A]",
+            tone === "dark" ? "text-white" : "text-foreground",
           )}
         >
           SHEPHERD
@@ -54,7 +54,7 @@ export function BrandLockup({
           <span
             className={cn(
               "mt-1 text-[9.5px] font-medium uppercase tracking-[0.2em]",
-              tone === "dark" ? "text-[#E8C9D7]" : "text-[#81717A]",
+              tone === "dark" ? "text-[#E8C9D7]" : "text-muted-foreground",
             )}
           >
             Safety Intelligence

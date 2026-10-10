@@ -10,13 +10,13 @@ const alertVariants = cva(
       variant: {
         default: "border-border bg-card text-foreground",
         muted: "border-border bg-muted/60 text-foreground",
-        info: "border-[#6587B7]/25 bg-[#6587B7]/10 text-[#6587B7] [&>svg]:text-[#6587B7]",
+        info: "border-[#6587B7]/25 bg-[#6587B7]/10 text-[#314d7a] dark:text-[#b3d0ff]",
         success:
-          "border-[#36866B]/25 bg-[#36866B]/10 text-[#236b52] [&>svg]:text-[#236b52]",
+          "border-[#36866B]/25 bg-[#36866B]/10 text-[#236b52] dark:text-[#9fe2cc]",
         warning:
-          "border-[#D69A3D]/25 bg-[#D69A3D]/10 text-[#D69A3D] [&>svg]:text-[#D69A3D]",
+          "border-[#D69A3D]/25 bg-[#D69A3D]/10 text-[#744c13] dark:text-[#f1c985]",
         destructive:
-          "border-[#D94B5B]/25 bg-[#D94B5B]/10 text-[#a12639] [&>svg]:text-[#a12639]",
+          "border-[#D94B5B]/25 bg-[#D94B5B]/10 text-[#a12639] dark:text-[#ffbdc6]",
       },
     },
     defaultVariants: {
@@ -57,7 +57,7 @@ function AlertDescription({
   return (
     <div
       data-slot="alert-description"
-      className={cn("text-sm leading-relaxed opacity-90", className)}
+      className={cn("text-sm leading-relaxed", className)}
       {...props}
     />
   );

@@ -38,7 +38,7 @@ export function Topbar() {
 
   return (
     <>
-      <header className="sticky top-0 z-40 border-b border-[#F0DCE5] bg-[#FFF9FB]/90 backdrop-blur-md">
+      <header className="sticky top-0 z-40 border-b border-border bg-background/95 backdrop-blur-md">
         <div className="mx-auto flex h-14 w-full max-w-[1440px] items-center gap-3 px-4 sm:px-6 lg:px-8">
           <Button
             variant="ghost"
@@ -55,11 +55,11 @@ export function Topbar() {
           </div>
 
           <div className="hidden min-w-0 items-center gap-2 lg:flex">
-            <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#873B60]">
+            <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-primary">
               Workspace
             </span>
             <span className="text-[#81717A]/40">/</span>
-            <span className="truncate text-sm font-semibold text-[#30212A]">
+            <span className="truncate text-sm font-semibold text-foreground">
               {current?.label ?? "SHEPHERD"}
             </span>
           </div>
@@ -86,7 +86,7 @@ export function Topbar() {
                   aria-label={`${initials(user?.displayName)} account menu`}
                 >
                   <Avatar className="size-8 border border-[#F0DCE5]">
-                    <AvatarFallback className="bg-[#FCE7EF] text-[#873B60] font-semibold text-xs">
+                    <AvatarFallback className="bg-secondary text-secondary-foreground font-semibold text-xs">
                       {initials(user?.displayName)}
                     </AvatarFallback>
                   </Avatar>

@@ -62,9 +62,9 @@ export function ErrorState({
       <div className="flex items-start gap-3">
         <AlertTriangle className="mt-0.5 size-4 shrink-0 text-[#a12639]" />
         <div>
-          <p className="text-sm font-semibold text-[#a12639]">{title}</p>
+          <p className="text-sm font-semibold text-[#a12639] dark:text-[#ffbdc6]">{title}</p>
           {message ? (
-            <p className="mt-0.5 text-sm leading-relaxed text-[#a12639]/90">
+            <p className="mt-0.5 text-sm leading-relaxed text-[#a12639] dark:text-[#ffbdc6]">
               {message}
             </p>
           ) : null}

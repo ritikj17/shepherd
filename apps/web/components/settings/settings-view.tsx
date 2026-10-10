@@ -168,7 +168,7 @@ export function SettingsView() {
                   {nameError ? (
                     <p className="text-xs text-destructive">{nameError}</p>
                   ) : (
-                    <p className="text-[11px] text-muted-foreground">
+                    <p className="text-xs text-muted-foreground">
                       Between 2 and 80 characters.
                     </p>
                   )}
@@ -190,7 +190,7 @@ export function SettingsView() {
                     )}
                     {savingName ? "Saving…" : "Save profile"}
                   </Button>
-                  <span className="text-[11px] text-muted-foreground">
+                  <span className="text-xs text-muted-foreground">
                     Signed in as{" "}
                     <span className="font-medium text-foreground">
                       {user?.email ?? "—"}
@@ -216,7 +216,7 @@ export function SettingsView() {
                 <Lock className="mt-0.5 size-4 shrink-0 text-primary" />
                 <div>
                   <p className="font-medium">Evidence stays private</p>
-                  <p className="mt-0.5 text-[11px] leading-relaxed text-muted-foreground">
+                  <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
                     Uploaded evidence is stored in a private bucket by the Core
                     API. The web client never displays a public evidence URL and
                     never stores file bytes in the demo database.
@@ -228,7 +228,7 @@ export function SettingsView() {
                 <Fingerprint className="mt-0.5 size-4 shrink-0 text-primary" />
                 <div>
                   <p className="font-medium">Hashes are consistency checks</p>
-                  <p className="mt-0.5 text-[11px] leading-relaxed text-muted-foreground">
+                  <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
                     A matching SHA-256 shows byte-level consistency with the stored
                     reference file. It does not prove authorship, time or place,
                     and it is not a legal authenticity certificate.
@@ -240,7 +240,7 @@ export function SettingsView() {
                 <Sparkles className="mt-0.5 size-4 shrink-0 text-primary" />
                 <div>
                   <p className="font-medium">AI output is informational</p>
-                  <p className="mt-0.5 text-[11px] leading-relaxed text-muted-foreground">
+                  <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
                     ThreatLens classifications, OCR text and review-priority
                     scores may be inaccurate. They do not establish that an
                     incident occurred, identify an offender or predict harm. Every
@@ -253,9 +253,8 @@ export function SettingsView() {
                 <BellOff className="mt-0.5 size-4 shrink-0 text-primary" />
                 <div>
                   <p className="font-medium">SafeCircle notifications are simulated</p>
-                  <p className="mt-0.5 text-[11px] leading-relaxed text-muted-foreground">
-                    This prototype records check-in deadlines but does not send SMS
-                    or email. Do not rely on it as an emergency alerting service.
+                  <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
+                    Check-ins record deadlines. Delivery to a trusted contact requires a configured messaging provider and recipient opt-in.
                   </p>
                 </div>
               </div>
@@ -264,7 +263,7 @@ export function SettingsView() {
                 <DatabaseZap className="mt-0.5 size-4 shrink-0 text-primary" />
                 <div>
                   <p className="font-medium">Deletion and retention</p>
-                  <p className="mt-0.5 text-[11px] leading-relaxed text-muted-foreground">
+                  <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
                     Deleting an incident removes its record and, under the API
                     cascade policy, associated evidence metadata, analyses and
                     reports. A trusted contact referenced by a safety session
@@ -295,7 +294,7 @@ export function SettingsView() {
                     >
                       {row.title}
                     </Label>
-                    <p className="mt-0.5 text-[11px] leading-relaxed text-muted-foreground">
+                    <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
                       {row.description}
                     </p>
                   </div>
@@ -344,7 +343,7 @@ export function SettingsView() {
                   ) : (
                     <Badge
                       variant="outline"
-                      className="border-[#36866B]/20 bg-[#36866B]/10 text-[#236b52]"
+                      className="border-[#36866B]/20 bg-[#36866B]/10 text-[#236b52] dark:text-[#9fe2cc]"
                     >
                       Supabase authenticated
                     </Badge>
@@ -412,7 +411,7 @@ export function SettingsView() {
                 Offline and install
               </CardTitle>
             </CardHeader>
-            <CardContent className="space-y-2 text-[11px] leading-relaxed text-muted-foreground">
+            <CardContent className="space-y-2 text-xs leading-relaxed text-muted-foreground">
               <p>
                 SHEPHERD can be installed from your browser menu and shows a
                 dedicated offline page when the network is unavailable.

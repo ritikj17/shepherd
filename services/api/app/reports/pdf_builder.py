@@ -5,6 +5,8 @@ from typing import Any, Optional
 from uuid import UUID
 from xml.sax.saxutils import escape
 
+from app.models.analysis import ThreatAnalysisResponse
+
 from reportlab.graphics.barcode.qr import QrCodeWidget
 from reportlab.graphics.shapes import Drawing
 from reportlab.lib import colors
@@ -38,7 +40,7 @@ def build_justicebridge_pdf(
     report_id: UUID,
     incident: Any,
     evidence_items: list[Any],
-    analyses: list[Any],
+    analyses: list[ThreatAnalysisResponse],
     graph_data: Optional[Any] = None,
     include_evidence_index: bool = True,
     include_analysis: bool = True,
@@ -288,27 +290,26 @@ def build_justicebridge_pdf(
     if include_analysis:
         elements.append(Paragraph("3. AI-Assisted ThreatLens Analysis", section_heading))
         if analyses:
-            latest = analyses[0] if isinstance(analyses, list) else analyses
-            cls_label = getattr(latest, "classification_label", "N/A")
-            conf = getattr(latest, "confidence", None)
-            conf_str = f"{conf:.2f} (Model score, not calibrated probability)" if conf is not None else "N/A"
-            expl = getattr(latest, "explanation", "N/A")
-            risk_score = getattr(latest, "risk_score", None)
-            risk_level = getattr(latest, "risk_level", None)
-            risk_str = f"{risk_score}/100 ({str(risk_level).upper()})" if risk_score is not None else "Insufficient Data"
+            latest = analyses[0]
+            classification = latest.classification
+            risk = latest.risk
+            confidence = classification.confidence
+            confidence_text = f"{confidence:.2f} (Model score, not calibrated probability)" if confidence is not None else "N/A"
+            risk_text = f"{risk.score}/100 ({risk.level or 'unrated'})" if risk.score is not None else "Insufficient data"
 
             analysis_rows = [
-                [Paragraph("<b>Status:</b>", body_style), Paragraph(_safe(str(getattr(latest, "status", "completed"))), body_style)],
-                [Paragraph("<b>Classification Label:</b>", body_style), Paragraph(_safe(cls_label), body_style)],
-                [Paragraph("<b>Confidence Metric:</b>", body_style), Paragraph(_safe(conf_str), body_style)],
-                [Paragraph("<b>Review-Priority Risk:</b>", body_style), Paragraph(_safe(risk_str), body_style)],
-                [Paragraph("<b>Model Explanation:</b>", body_style), Paragraph(_safe(expl), body_style)],
+                [Paragraph("<b>Status:</b>", body_style), Paragraph(_safe(latest.status), body_style)],
+                [Paragraph("<b>Classification Label:</b>", body_style), Paragraph(_safe(classification.label), body_style)],
+                [Paragraph("<b>Confidence Metric:</b>", body_style), Paragraph(confidence_text, body_style)],
+                [Paragraph("<b>Review-Priority Risk:</b>", body_style), Paragraph(_safe(risk_text), body_style)],
+                [Paragraph("<b>Model Explanation:</b>", body_style), Paragraph(_safe(classification.explanation), body_style)],
             ]
 
-            indicators = getattr(latest, "indicators", [])
-            if indicators:
-                ind_list = "<br/>".join([f"• <b>{_safe(i.get('name', ''))}:</b> {_safe(i.get('description', ''))}" if isinstance(i, dict) else f"• {_safe(i)}" for i in indicators])
-                analysis_rows.append([Paragraph("<b>Key Indicators:</b>", body_style), Paragraph(ind_list, body_style)])
+            if latest.indicators:
+                indicators = "<br/>".join(
+                    f"• <b>{_safe(item.name)}:</b> {_safe(item.description)}" for item in latest.indicators
+                )
+                analysis_rows.append([Paragraph("<b>Key Indicators:</b>", body_style), Paragraph(indicators, body_style)])
 
             an_table = Table(analysis_rows, colWidths=[130, 402])
             an_table.setStyle(

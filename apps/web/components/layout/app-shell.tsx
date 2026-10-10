@@ -20,9 +20,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               {children}
             </div>
           </main>
-          <nav aria-label="Mobile shortcuts" className="sticky bottom-0 z-40 flex justify-around border-t bg-card pb-[env(safe-area-inset-bottom)] text-sm lg:hidden">
+          <nav aria-label="Mobile shortcuts" className="sticky bottom-0 z-40 flex justify-around border-t bg-card text-card-foreground pb-[env(safe-area-inset-bottom)] text-sm lg:hidden">
             {[["/dashboard","Home"],["/incidents","Incidents"],["/sentinel","Journey"],["/settings","Settings"]].map(([href,title]) =>
-              <Link key={href} href={href} className="flex min-h-11 items-center px-2">{title}</Link>)}
+              <Link key={href} href={href} className="flex min-h-11 items-center px-2 text-card-foreground">{title}</Link>)}
           </nav>
         </div>
       </div>

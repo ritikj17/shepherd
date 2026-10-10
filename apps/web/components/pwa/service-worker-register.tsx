@@ -16,9 +16,19 @@ export function ServiceWorkerRegister() {
     }
 
     type InstallEvent = Event & { prompt(): Promise<void> };
+    const installPromptKey = "shepherd.install-prompt-shown";
+    let offered = false;
     let installToast: string | number | undefined;
     const offerInstall = (event: Event) => {
       event.preventDefault();
+      if (offered) return;
+      offered = true;
+      try {
+        if (localStorage.getItem(installPromptKey)) return;
+        localStorage.setItem(installPromptKey, "1");
+      } catch {
+        // Storage may be blocked. Keep the one-prompt limit for this page.
+      }
       installToast = toast("Install SHEPHERD on this device?", {
         description: "Installation adds a visible app icon on this device.",
         action: {label: "Install", onClick: () => { void (event as InstallEvent).prompt().catch(() => {}); }},

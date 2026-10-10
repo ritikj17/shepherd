@@ -10,15 +10,15 @@ const buttonVariants = cva(
     variants: {
       variant: {
         default:
-          "bg-linear-to-r from-[#C65D89] to-[#DF8EAF] text-white shadow-[0_2px_8px_rgba(198,93,137,0.22)] hover:from-[#A74773] hover:to-[#C65D89] active:translate-y-px font-medium",
+          "bg-primary text-primary-foreground shadow-[0_2px_8px_rgba(198,93,137,0.22)] hover:bg-primary/90 active:translate-y-px font-medium",
         secondary:
-          "bg-[#FCE7EF] text-[#873B60] hover:bg-[#F3B7CD]/60 active:translate-y-px font-medium",
+          "bg-secondary text-secondary-foreground hover:bg-accent active:translate-y-px font-medium",
         outline:
-          "border border-[#F0DCE5] bg-card text-[#30212A] shadow-[0_1px_2px_rgba(48,33,42,0.04)] hover:bg-[#FFF4F7] hover:border-[#DF8EAF]/50 active:translate-y-px",
-        ghost: "text-[#30212A] hover:bg-[#FFF4F7] hover:text-[#C65D89]",
+          "border border-input bg-card text-card-foreground shadow-[0_1px_2px_rgba(48,33,42,0.04)] hover:bg-accent hover:text-accent-foreground active:translate-y-px",
+        ghost: "text-foreground hover:bg-accent hover:text-accent-foreground",
         destructive:
-          "bg-[#D94B5B] text-white shadow-[0_2px_8px_rgba(217,75,91,0.22)] hover:bg-[#c23b49] active:translate-y-px",
-        link: "text-[#C65D89] underline-offset-4 hover:underline hover:text-[#A74773]",
+          "bg-destructive text-destructive-foreground shadow-[0_2px_8px_rgba(217,75,91,0.22)] hover:bg-destructive/90 active:translate-y-px",
+        link: "text-primary underline-offset-4 hover:underline",
       },
       size: {
         default: "h-10 px-4 py-2",

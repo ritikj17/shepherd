@@ -39,7 +39,7 @@ function SelectTrigger({
         "data-[size=default]:h-10 data-[size=sm]:h-8",
         "focus-visible:border-primary/60 focus-visible:ring-2 focus-visible:ring-ring/15",
         "disabled:cursor-not-allowed disabled:opacity-50",
-        "data-[placeholder]:text-muted-foreground/70",
+        "data-[placeholder]:text-muted-foreground",
         "aria-invalid:border-destructive aria-invalid:ring-2 aria-invalid:ring-destructive/15",
         "[&_svg]:size-4 [&_svg]:shrink-0",
         className,

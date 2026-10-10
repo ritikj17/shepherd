@@ -237,3 +237,38 @@ async def test_report_generation_nonexistent_incident_fails(client: AsyncClient,
     r = await client.get("/api/v1/reports", headers=user_1_headers)
     assert r.status_code == 200
     assert len(r.json()) == 0
+
+
+@pytest.mark.asyncio
+async def test_pdf_includes_saved_classification_and_risk(client, repo, user_1_headers, monkeypatch):
+    from app.reports import pdf_builder
+    from tests.conftest import USER_1_ID
+    from uuid import UUID
+
+    incident = await client.post("/api/v1/incidents", headers=user_1_headers, json={
+        "title": "Synthetic incident",
+        "description": "Report rendering regression fixture",
+        "category": "threat",
+        "occurred_at": datetime.now(timezone.utc).isoformat(),
+    })
+    incident_id = UUID(incident.json()["id"])
+    await repo.save_threat_analysis(USER_1_ID, incident_id, {
+        "classification": {"label": "synthetic_label", "confidence": 0.75, "explanation": "Specific classification explanation"},
+        "risk": {"score": 42, "level": "moderate", "explanation": "Specific risk explanation"},
+        "ocr": {"status": "not_applicable"},
+        "indicators": [{"name": "Test indicator", "description": "An indicator was saved"}],
+    })
+    fragments = []
+    paragraph = pdf_builder.Paragraph
+
+    def record_paragraph(text, *args, **kwargs):
+        fragments.append(text)
+        return paragraph(text, *args, **kwargs)
+
+    monkeypatch.setattr(pdf_builder, "Paragraph", record_paragraph)
+    response = await client.post(f"/api/v1/reports/{incident_id}", headers=user_1_headers, json={"include_analysis": True})
+    assert response.is_success
+    assert "synthetic_label" in fragments
+    assert "42/100 (moderate)" in fragments
+    assert "Specific classification explanation" in fragments
+    assert any("An indicator was saved" in fragment for fragment in fragments)

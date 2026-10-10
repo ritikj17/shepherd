@@ -491,7 +491,7 @@ function DashboardHeading({
                 })
               : "Workspace overview"}
           </p>
-          <h1 className="text-2xl font-bold tracking-tight text-[#30212A] sm:text-[28px]">
+          <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-[28px]">
             {now ? `${greetingForHour(now.getHours())}, ${firstName}.` : `Welcome back, ${firstName}.`}
           </h1>
           <p className="max-w-2xl text-sm leading-relaxed text-[#81717A]">

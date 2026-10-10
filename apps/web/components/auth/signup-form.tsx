@@ -254,26 +254,11 @@ export function SignupForm() {
           render={({ field }) => (
             <div className="space-y-1.5">
               <div
-                role="button"
-                tabIndex={0}
-                onClick={() => {
-                  if (authConfigured) {
-                    field.onChange(!field.value);
-                  }
-                }}
-                onKeyDown={(e) => {
-                  if (e.key === " " || e.key === "Enter") {
-                    e.preventDefault();
-                    if (authConfigured) {
-                      field.onChange(!field.value);
-                    }
-                  }
-                }}
                 className={cn(
                   "flex items-start gap-3 rounded-lg border p-3.5 transition-colors select-none",
                   authConfigured
                     ? "cursor-pointer"
-                    : "cursor-not-allowed opacity-60",
+                    : "cursor-not-allowed",
                   field.value
                     ? "border-primary/50 bg-primary/5 text-foreground"
                     : "border-border bg-muted/30 hover:bg-muted/50 text-muted-foreground",
@@ -286,14 +271,14 @@ export function SignupForm() {
                   checked={field.value}
                   onCheckedChange={(checked) => field.onChange(checked === true)}
                   disabled={!authConfigured}
-                  className="mt-0.5 pointer-events-none"
+                  className="mt-0.5"
                 />
                 <div className="space-y-1">
-                  <p className="text-xs font-normal leading-relaxed">
+                  <label htmlFor="acknowledge" className="block text-xs font-normal leading-relaxed">
                     I understand that SHEPHERD is an informational documentation
                     tool, not an emergency service, and that it does not
                     automatically contact authorities or guarantee a response.
-                  </p>
+                  </label>
                 </div>
               </div>
               {form.formState.errors.acknowledge ? (

@@ -8,7 +8,7 @@ const slides = [
   ["Roadmap", "Independent accessibility review, durable integration testing and delivery monitoring precede a live pilot. Background tracking requires a native implementation."],
 ];
 export default function Presentation() {
-  return <main id="main-content" className="mx-auto max-w-3xl space-y-12 p-8"><Link href="/">SHEPHERD</Link>
+  return <main id="main-content" className="mx-auto max-w-3xl space-y-12 p-8"><Link className="text-primary underline" href="/">SHEPHERD</Link>
     {slides.map(([title, body], i) => <section key={title} className="space-y-3 border-b pb-8">{i === 0 ? <h1 className="text-4xl">{title}</h1> : <h2 className="text-3xl">{title}</h2>}<p className="text-lg">{body}</p></section>)}
-    <Link href="/login">Open the workspace</Link></main>;
+    <Link className="text-primary underline" href="/login">Open the workspace</Link></main>;
 }

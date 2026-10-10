@@ -155,7 +155,7 @@ export default function RescueRelayPage({ params }: RelayPageProps) {
 
             <Badge
               variant={acknowledged ? "default" : "destructive"}
-              className={acknowledged ? "bg-emerald-600 text-white shrink-0" : "bg-rose-600 text-white animate-pulse shrink-0"}
+              className={acknowledged ? "bg-emerald-800 text-white shrink-0" : "bg-destructive text-destructive-foreground animate-pulse shrink-0"}
             >
               {acknowledged ? "ACKNOWLEDGED" : "ACTION REQUIRED"}
             </Badge>
@@ -224,7 +224,7 @@ export default function RescueRelayPage({ params }: RelayPageProps) {
 
                 <Button
                   type="submit"
-                  className="w-full bg-emerald-600 text-xs font-semibold text-white hover:bg-emerald-700 active:scale-[0.99]"
+                  className="w-full bg-emerald-800 text-xs font-semibold text-white hover:bg-emerald-900 active:scale-[0.99]"
                   disabled={submitting}
                 >
                   <Send className="mr-1.5 size-3.5" />
@@ -249,7 +249,7 @@ export default function RescueRelayPage({ params }: RelayPageProps) {
               <div className="font-semibold text-zinc-800 dark:text-zinc-200">Alert Reason:</div>
               <p className="mt-0.5 text-zinc-600 dark:text-zinc-400">{relayData.reason}</p>
 
-              <div className="mt-2 flex items-center gap-1.5 text-[11px] text-zinc-500">
+              <div className="mt-2 flex items-center gap-1.5 text-[11px] text-zinc-600 dark:text-zinc-300">
                 <Clock className="size-3.5" />
                 <span>Triggered at: {new Date(relayData.timestamp).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</span>
               </div>
@@ -266,7 +266,7 @@ export default function RescueRelayPage({ params }: RelayPageProps) {
                   <MapPin className="size-4 text-rose-600" />
                   <span>Last Known Location</span>
                 </CardTitle>
-                <span className="font-mono text-[11px] text-zinc-500">
+                <span className="font-mono text-[11px] text-zinc-600 dark:text-zinc-300">
                   {relayData.last_location.latitude.toFixed(5)}, {relayData.last_location.longitude.toFixed(5)}
                 </span>
               </div>
@@ -329,7 +329,7 @@ export default function RescueRelayPage({ params }: RelayPageProps) {
               href={`https://wa.me/?text=${encodeURIComponent(`🛡️ SHEPHERD Alert: ${relayData.user_display_name} triggered a safety alert at ${new Date(relayData.timestamp).toLocaleTimeString()}. Last location: ${mapUrl || 'not available'}`)}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 rounded-md bg-[#25D366] px-4 py-2.5 text-xs font-semibold text-white md:hidden"
+              className="inline-flex items-center gap-2 rounded-md bg-[#166534] px-4 py-2.5 text-xs font-semibold text-white md:hidden"
             >
               Share via WhatsApp
             </a>

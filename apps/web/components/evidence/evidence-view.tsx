@@ -536,7 +536,7 @@ export function EvidenceView() {
                             } catch (error) { setVerifications(previous => ({...previous,[item.id]:{status:"error",message:errorMessage(error)}})); }
                           }}>Delete evidence</Button>}
                           {verification?.status === "verified" ? (
-                            <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#236b52]">
+                            <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#236b52] dark:text-[#9fe2cc]">
                               <CheckCircle2 className="size-3.5" />
                               Matches recorded reference
                               {isMockApiEnabled ? " (simulated)" : ""}

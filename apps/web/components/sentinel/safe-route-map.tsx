@@ -203,7 +203,7 @@ export function SafeRouteMap({
   return (
     <div className="relative h-52 w-full overflow-hidden rounded-xl border border-zinc-200 shadow-xs dark:border-zinc-800 z-0">
       {isLoading && (
-        <div className="absolute inset-0 z-10 flex animate-pulse items-center justify-center bg-zinc-100 text-xs text-zinc-400 dark:bg-zinc-800">
+        <div className="absolute inset-0 z-10 flex animate-pulse items-center justify-center bg-zinc-100 text-xs text-zinc-700 dark:bg-zinc-800 dark:text-zinc-200">
           Loading Safe Corridor Map...
         </div>
       )}

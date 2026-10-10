@@ -62,7 +62,7 @@ export function CategoryChart({ incidents }: { incidents: Incident[] }) {
               const item = payload[0].payload as { label: string; count: number };
               return (
                 <div className="rounded-md border border-[#F0DCE5] bg-card px-2.5 py-1.5 text-xs shadow-md">
-                  <p className="font-medium text-[#30212A]">{item.label}</p>
+                  <p className="font-medium text-card-foreground">{item.label}</p>
                   <p className="text-[#81717A]">
                     {item.count} {item.count === 1 ? "incident" : "incidents"}
                   </p>

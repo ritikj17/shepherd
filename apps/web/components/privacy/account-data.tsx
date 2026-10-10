@@ -33,5 +33,5 @@ export function AccountData() {
       try{await apiRequest("/account/reset-demo",{method:"POST",body:{confirmation:"DELETE"},timeoutMs:90000});setMessage("Demo records restored.");}
       catch(e){setMessage(errorMessage(e));}
     }}>Reset demo data</button>}
-    <Link href="/partner" className="underline">Partner portal</Link><p role="status">{message}</p></section>;
+    {process.env.NEXT_PUBLIC_PARTNER_PORTAL_ENABLED !== "false" && <Link href="/partner" className="text-primary underline">Partner portal</Link>}<p role="status">{message}</p></section>;
 }

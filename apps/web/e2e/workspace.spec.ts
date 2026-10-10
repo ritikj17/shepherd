@@ -42,9 +42,12 @@ test("demo gate and quick exit",async ({page,context})=>{
   await expect(page).toHaveURL("https://www.wikipedia.org/");
 });
 
-for(const path of ["/login","/dashboard","/incidents/new","/relay/demo-rescue","/partner"]){
+const publicRoutes = ["/", "/login", "/signup", "/verify", "/offline", "/presentation", "/contact-consent", "/relay/demo-rescue"];
+const workspaceRoutes = ["/dashboard", "/incidents", "/incidents/new", "/evidence", "/threatlens", "/patterns", "/safecircle", "/sentinel", "/justicebridge", "/settings", "/partner"];
+
+for(const path of [...publicRoutes, ...workspaceRoutes]){
   test("accessibility "+path,async ({page})=>{
-    if(!["/login","/relay/demo-rescue"].includes(path))await login(page);
+    if(!publicRoutes.includes(path))await login(page);
     await page.goto(path);
     if(path==="/partner")await page.getByRole("button",{name:"Enter as demo case worker"}).click();
     if(path==="/relay/demo-rescue")await expect(page.getByText("Loading SHEPHERD Rescue Relay...")).toHaveCount(0);

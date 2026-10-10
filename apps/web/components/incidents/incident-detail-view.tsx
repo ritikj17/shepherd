@@ -126,7 +126,7 @@ export function IncidentDetailView() {
 
   return (
     <div className="space-y-6 animate-fade-up">
-      {incident.id && <ReferralForm key={incident.id} incidentId={incident.id} />}
+      {process.env.NEXT_PUBLIC_PARTNER_PORTAL_ENABLED !== "false" && incident.id && <ReferralForm key={incident.id} incidentId={incident.id} />}
       <div className="space-y-3">
         <Button asChild variant="ghost" size="sm" className="-ml-2 text-muted-foreground">
           <Link href="/incidents">
