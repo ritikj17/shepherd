@@ -29,7 +29,7 @@ export default function VerifyEvidence() {
     }
   }
 
-  return <main className="mx-auto max-w-xl space-y-6 p-6" id="main-content">
+  return <main className="mx-auto max-w-xl space-y-6 p-6 text-foreground" id="main-content">
     <h1 className="text-3xl font-semibold">Verify an evidence file</h1>
     <p>Compare a file with the SHA-256 digest in your report. Your browser reads the file locally.</p>
     <form onSubmit={verify} onChange={() => setResult("")} className="grid gap-5">

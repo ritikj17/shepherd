@@ -303,7 +303,7 @@ export function SafeCircleView() {
         </Alert>
       ) : null}
 
-      <div className="grid gap-4 lg:grid-cols-[380px_1fr]">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[minmax(260px,380px)_minmax(0,1fr)]">
         <div className="space-y-4">
           <Card>
             <CardHeader className="flex-row items-start justify-between gap-2">
@@ -704,7 +704,7 @@ export function SafeCircleView() {
                           </Button>
                         ) : null}
                         {session.status === "checked_in" ? (
-                          <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#236b52]">
+                          <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#236b52] dark:text-[#9fe2cc]">
                             <CheckCircle2 className="size-3.5" />
                             Checked in{" "}
                             {session.checked_in_at

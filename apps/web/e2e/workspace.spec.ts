@@ -191,3 +191,18 @@ test("synthetic journey verification, Silent Assist receipt and relay expiry", a
   await page.goto("/relay/demo-expired");
   await expect(page.getByText(/relay link has expired/i)).toBeVisible();
 });
+
+test("Settings controls the default analysis disclosure state", async ({page}) => {
+  await login(page);
+  await page.goto("/settings");
+  const setting = page.getByRole("switch", {name:"Expand AI disclosures by default"});
+  await expect(setting).toBeChecked();
+  await setting.click();
+  await expect(setting).not.toBeChecked();
+  await page.goto("/patterns");
+  const disclosure = page.locator("details").filter({hasText:"Analysis limitations"});
+  await expect(disclosure).toBeVisible();
+  await expect(disclosure).not.toHaveAttribute("open", "");
+  await disclosure.locator("summary").click();
+  await expect(disclosure).toHaveAttribute("open", "");
+});

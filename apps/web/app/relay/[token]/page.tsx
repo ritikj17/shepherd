@@ -154,7 +154,7 @@ export default function RescueRelayPage({ params }: RelayPageProps) {
             </div>
 
             <Badge
-              variant={acknowledged ? "default" : "destructive"}
+              variant={acknowledged ? "default" : "outline"}
               className={acknowledged ? "bg-emerald-800 text-white shrink-0" : "bg-destructive text-destructive-foreground animate-pulse shrink-0"}
             >
               {acknowledged ? "ACKNOWLEDGED" : "ACTION REQUIRED"}

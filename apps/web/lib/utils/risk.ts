@@ -35,7 +35,7 @@ export const RISK_BANDS: Record<RiskLevel, RiskBand> = {
     shortLabel: "High",
     description: "60–100 on the experimental review-priority scale.",
     textClassName: "text-risk-high",
-    badgeClassName: "bg-[#D94B5B]/10 text-[#a12639] border-[#D94B5B]/25",
+    badgeClassName: "bg-[#D94B5B]/10 text-[#a12639] dark:text-[#ffbdc6] border-[#D94B5B]/25",
     barClassName: "bg-risk-high",
   },
   insufficient_data: {

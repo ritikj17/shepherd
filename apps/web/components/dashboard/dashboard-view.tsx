@@ -98,7 +98,7 @@ export function DashboardView() {
           <div className="h-8 w-72 animate-pulse rounded bg-muted" />
         </div>
         <StatGridSkeleton />
-        <div className="grid gap-4 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
           <Card className="lg:col-span-2">
             <CardHeader>
               <CardTitle>Recent incidents</CardTitle>
@@ -182,7 +182,7 @@ export function DashboardView() {
       {/* SafeRoute Intelligence Map & Multi-Factor Route Safety */}
       <SafeRouteNavigator />
 
-      <div className="grid gap-4 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
         <Card className="lg:col-span-2">
           <CardHeader className="flex-row items-center justify-between">
             <div>
@@ -309,7 +309,7 @@ export function DashboardView() {
         </Card>
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
         <Card className="lg:col-span-2">
           <CardHeader className="flex-row items-center justify-between">
             <div>

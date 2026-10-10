@@ -56,7 +56,7 @@ const PREFERENCE_ROWS = [
     key: "confirmBeforeDelete" as const,
     title: "Confirm before deleting",
     description:
-      "Ask for confirmation before an incident or contact is removed. Recommended.",
+      "Ask for confirmation when deleting from the incident list. Other sensitive delete actions always confirm.",
   },
   {
     key: "draftAutosave" as const,

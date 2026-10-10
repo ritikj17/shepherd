@@ -463,7 +463,8 @@ function IncidentActions({
       <DropdownMenuTrigger asChild>
         <Button
           variant="ghost"
-          size="icon-sm"
+          size="icon"
+          className="min-h-11 min-w-11"
           aria-label={`Actions for ${incident.title}`}
           disabled={busy}
         >
