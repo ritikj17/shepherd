@@ -1,0 +1,11 @@
+FROM python:3.12-slim
+RUN apt-get update && apt-get install -y --no-install-recommends tesseract-ocr tesseract-ocr-eng tesseract-ocr-hin && rm -rf /var/lib/apt/lists/*
+COPY api/requirements.lock /tmp/api.lock
+COPY intelligence/requirements.lock /tmp/intelligence.lock
+RUN python -m venv /opt/core && /opt/core/bin/pip install --no-cache-dir -r /tmp/api.lock && python -m venv /opt/intel && /opt/intel/bin/pip install --no-cache-dir -r /tmp/intelligence.lock
+COPY api/app /srv/core/app
+COPY intelligence/app /srv/intel/app
+COPY staging-start.sh /srv/start
+USER 65534:65534
+EXPOSE 8000
+CMD ["bash", "/srv/start"]
