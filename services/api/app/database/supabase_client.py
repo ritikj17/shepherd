@@ -60,11 +60,10 @@ class SupabasePostgrestRepository(BaseRepository):
         if url.endswith("/rest/v1"):
             url = url[:-len("/rest/v1")]
         self.base_url = url
-        self.service_key = settings.supabase_service_role_key
+        self.service_headers = settings.supabase_service_headers
         self.anon_key = settings.supabase_anon_key or settings.supabase_service_role_key
         self.headers = {
-            "apikey": self.service_key,
-            "Authorization": f"Bearer {self.service_key}",
+            **self.service_headers,
             "Content-Type": "application/json",
             "Prefer": "return=representation",
         }
@@ -508,8 +507,7 @@ class SupabasePostgrestRepository(BaseRepository):
     async def _upload_storage_object(self, bucket: str, path: str, content: bytes, mime_type: str) -> None:
         url = f"/storage/v1/object/{bucket}/{path}"
         headers = {
-            "apikey": self.service_key,
-            "Authorization": f"Bearer {self.service_key}",
+            **self.service_headers,
             "Content-Type": mime_type,
             "x-upsert": "false",
         }
@@ -522,8 +520,7 @@ class SupabasePostgrestRepository(BaseRepository):
     async def _download_storage_object(self, bucket: str, path: str) -> bytes:
         url = f"/storage/v1/object/authenticated/{bucket}/{path}"
         headers = {
-            "apikey": self.service_key,
-            "Authorization": f"Bearer {self.service_key}",
+            **self.service_headers,
         }
         async with httpx.AsyncClient(base_url=self.base_url, headers=headers, timeout=30.0) as client:
             resp = await client.get(url)
@@ -535,8 +532,7 @@ class SupabasePostgrestRepository(BaseRepository):
     async def _delete_storage_object(self, bucket: str, path: str) -> None:
         url = f"/storage/v1/object/{bucket}"
         headers = {
-            "apikey": self.service_key,
-            "Authorization": f"Bearer {self.service_key}",
+            **self.service_headers,
             "Content-Type": "application/json",
         }
         payload = {"prefixes": [path]}

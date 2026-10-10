@@ -116,3 +116,13 @@ async def test_documented_owner_and_partner_operations_require_a_bearer(client):
             for headers in ({}, {"Authorization": "Bearer invalid"}):
                 response = await client.request(method, path, headers=headers)
                 assert response.status_code == 401, (method, template, response.status_code)
+
+
+@pytest.mark.parametrize("key,expected", [
+    ("legacy.test.jwt", "Bearer legacy.test.jwt"),
+    ("sb_secret_synthetic", None),
+])
+def test_service_key_gateway_headers(test_settings, key, expected):
+    settings = test_settings.model_copy(update={"supabase_service_role_key": key})
+    assert settings.supabase_service_headers["apikey"] == key
+    assert settings.supabase_service_headers.get("Authorization") == expected

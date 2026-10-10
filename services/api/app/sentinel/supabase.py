@@ -11,8 +11,7 @@ from app.sentinel.repository import BaseSentinelRepository
 class SupabaseSentinelRepository(BaseSentinelRepository):
     def __init__(self, settings):
         self.url = settings.effective_supabase_url + "/rest/v1/"
-        self.headers = {"apikey": settings.supabase_service_role_key,
-                        "Authorization": "Bearer " + settings.supabase_service_role_key,
+        self.headers = {**settings.supabase_service_headers,
                         "Prefer": "return=representation"}
 
     async def request(self, method, table, data=None, **filters):

@@ -103,6 +103,14 @@ class Settings(BaseSettings):
         return self
 
     @property
+    def supabase_service_headers(self) -> dict[str, str]:
+        key = self.supabase_service_role_key
+        headers = {"apikey": key}
+        if not key.startswith("sb_secret_"):
+            headers["Authorization"] = f"Bearer {key}"
+        return headers
+
+    @property
     def synthetic_demo(self) -> bool:
         return (self.app_env in {"development", "test"} and self.allow_mock_auth
                 and self.use_in_memory_adapter and self.notification_provider == "mock"

@@ -117,10 +117,9 @@ class SupabaseNotificationRepository(BaseNotificationRepository):
         if url.endswith("/rest/v1"):
             url = url[:-len("/rest/v1")]
         self.base_url = url
-        self.service_key = settings.supabase_service_role_key
+        self.service_headers = settings.supabase_service_headers
         self.headers = {
-            "apikey": self.service_key,
-            "Authorization": f"Bearer {self.service_key}",
+            **self.service_headers,
             "Content-Type": "application/json",
             "Prefer": "return=representation",
         }
