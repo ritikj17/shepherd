@@ -33,7 +33,7 @@ flowchart LR
 | ThreatLens and PatternGraph | Local OCR, rule-based indicators, explained links in the user's own incidents | Human review required. No validated measure of future harm |
 | SafeCircle and Sentinel | Recipient consent, foreground journey updates, expiring relay, acknowledgement | Delivery is simulated in the demo. Browser suspension can interrupt tracking |
 | Helpline | User-selected fields, reference, portal, case actions, revocation and access events | One configured organization. A real receiver requires a contract and staging validation |
-| Device privacy | PIN lock, discreet mode, quick exit, browser draft controls and SMS composer | A shared device may retain history, downloads and OS-level previews |
+| Device privacy | PIN lock, discreet mode, browser draft controls and SMS composer | A shared device may retain history, downloads and OS-level previews |
 
 SHEPHERD is not an emergency service. Contact local emergency services directly for immediate danger. The proposed impact is a smaller disclosure and an observable handoff. Response times, safety outcomes and agency adoption have not been measured.
 
@@ -42,7 +42,3 @@ SHEPHERD is not an emergency service. Contact local emergency services directly 
 ![The synthetic case worker view after acknowledgement](docs/demo/case.png)
 
 [Recorded referral walkthrough](docs/demo/referral.webm) · [Dashboard screenshot](docs/demo/dashboard.png)
-
-## Repository provenance
-
-Imported on December 2, 2026 from the Shepherd working tree based on shreyvirmani/shepherd-redshift and local revision d0e238f. The 60 commit dates are a reconstructed import schedule. Original development and test dates appear in the project records.

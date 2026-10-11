@@ -1,6 +1,6 @@
 # Security model
 
-A person with a shared device, a leaked relay link, an overprivileged worker or a compromised provider could expose incident information. A bearer of a valid relay can read its limited payload and acknowledge it. Acknowledgement cannot prove the real-world identity or arrival of a responder. Browser PIN and quick exit reduce casual exposure on an open device. Browser history, screenshots, malware and operating-system previews remain outside their control.
+A person with a shared device, a leaked relay link, an overprivileged worker or a compromised provider could expose incident information. A bearer of a valid relay can read its limited payload and acknowledge it. Acknowledgement cannot prove the real-world identity or arrival of a responder. The browser PIN reduces casual exposure on an open device. Browser history, screenshots, malware and operating-system previews remain outside their control.
 
 | Boundary | Control | Operational requirement |
 |---|---|---|
