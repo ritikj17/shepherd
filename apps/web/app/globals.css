@@ -282,3 +282,10 @@ html[data-theme="dark"] {
     --accent:#553346; --accent-foreground:#ffe4ef; --secondary:#553346; --secondary-foreground:#ffe4ef;
     --risk-high:#ffadba; --destructive:#ffadba; --destructive-foreground:#411020;
 }
+
+
+@media (width < 64rem) {
+  body:has([data-mobile-quick-exit]) .fixed-quick-exit {
+    display: none;
+  }
+}

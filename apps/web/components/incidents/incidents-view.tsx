@@ -363,7 +363,7 @@ export function IncidentsView() {
                   <div className="flex items-start justify-between gap-3">
                     <Link
                       href={`/incidents/${incident.id}`}
-                      className="min-w-0 flex-1"
+                      className="min-h-12 min-w-0 flex-1"
                     >
                       <p className="text-sm font-medium">{incident.title}</p>
                       <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-muted-foreground">

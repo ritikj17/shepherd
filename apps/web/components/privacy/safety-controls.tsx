@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { clearIncidentDraft } from "@/lib/offline/draft";
 import { triggerSilentAssist } from "@/lib/api/sentinel";
 import { usePathname } from "next/navigation";
@@ -42,6 +42,25 @@ function exitNow() {
   try {target=destination(device.destination);} catch {}
   window.location.replace(target);
 }
+function subscribeToDeviceSettings(listener: () => void) {
+  window.addEventListener("shepherd-device", listener);
+  window.addEventListener("storage", listener);
+  return () => {
+    window.removeEventListener("shepherd-device", listener);
+    window.removeEventListener("storage", listener);
+  };
+}
+
+export function MobileQuickExit() {
+  const label = useSyncExternalStore(
+    subscribeToDeviceSettings,
+    () => copy[read().language || "en"][0],
+    () => copy.en[0],
+  );
+  return <button type="button" onClick={exitNow} data-mobile-quick-exit
+    title={label} aria-label={label} className="min-h-11 px-2 font-medium text-primary">{label}</button>;
+}
+
 export function DeviceSettings() {
   const [device,setDevice]=useState<Device>({});
   const [pin,setPin]=useState(""); const [duress,setDuress]=useState("");
@@ -129,5 +148,5 @@ export function SafetyScreen({children}:{children:React.ReactNode}) {
     <button onClick={async ()=>{try{const r=await triggerSilentAssist({haptic_confirmed:false});setMessage(r.status);}catch{setMessage("Request failed. SMS is available.");}}}>Silent Assist</button>
     <button onClick={sms}>{words[2]}</button><p role="status">{message}</p></main> : null}
     {!publicPage && <div className="fixed right-3 bottom-16 z-[200] flex gap-2">{offline && <button className="rounded bg-white p-3 text-black" onClick={sms}>{words[2]}</button>}
-      <button className="min-h-11 rounded bg-zinc-900 px-4 text-sm text-white" onClick={exitNow}>{words[0]}</button></div>}</>;
+      <button className="fixed-quick-exit min-h-11 rounded bg-zinc-900 px-4 text-sm text-white" onClick={exitNow}>{words[0]}</button></div>}</>;
 }
