@@ -31,15 +31,15 @@ test("referral, partner receipt, user status and revocation",async ({page,reques
   await expect(page.getByRole("article").filter({hasText:reference!})).toContainText("revoked");
 });
 
-test("demo gate and quick exit",async ({page,context})=>{
+test("demo gate and removal of Quick Exit",async ({page,context})=>{
   await context.addCookies([{name:"shepherd_demo_session",value:"1",url:"http://localhost:3000"}]);
   await page.goto("/dashboard");await expect(page).toHaveURL(/login/);
   await login(page);
   const cookie=(await context.cookies()).find(c=>c.name==="shepherd_demo_session");
   expect(cookie?.httpOnly).toBe(true);
-  await page.route("https://www.wikipedia.org/**",route=>route.fulfill({body:"Neutral destination"}));
-  await page.keyboard.press("Escape");await page.keyboard.press("Escape");await page.keyboard.press("Escape");
-  await expect(page).toHaveURL("https://www.wikipedia.org/");
+  await expect(page.getByRole("button", {name:"Quick exit", exact:true})).toHaveCount(0);
+  for (let i = 0; i < 3; i++) await page.keyboard.press("Escape");
+  await expect(page).toHaveURL(/dashboard/);
 });
 
 const publicRoutes = ["/", "/login", "/signup", "/verify", "/offline", "/presentation", "/contact-consent", "/relay/demo-rescue"];
@@ -205,4 +205,62 @@ test("Settings controls the default analysis disclosure state", async ({page}) =
   await expect(disclosure).not.toHaveAttribute("open", "");
   await disclosure.locator("summary").click();
   await expect(disclosure).toHaveAttribute("open", "");
+});
+
+test("destination suggestions support the keyboard and save real coordinates", async ({page, request}) => {
+  const headers = {Authorization:"Bearer mock-user-demo"};
+  const active = await request.get("http://localhost:8000/api/v1/sentinel/sessions/active",{headers});
+  const current = await active.json();
+  if (current?.id) await request.post(`http://localhost:8000/api/v1/sentinel/sessions/${current.id}/stop`,{headers});
+  await page.context().grantPermissions(["geolocation"]);
+  await page.context().setGeolocation({latitude:28.61, longitude:77.22});
+  await page.route("https://photon.komoot.io/api/**", route => route.fulfill({json:{features:[
+    {geometry:{coordinates:[77.2294928,28.6129332]},properties:{name:"India Gate",city:"New Delhi",country:"India"}},
+  ]}}));
+  await login(page);
+  await page.goto("/sentinel");
+  const destination = page.getByRole("combobox",{name:"Destination"});
+  await destination.fill("India Gate");
+  await expect(page.getByRole("option",{name:/India Gate/})).toBeVisible();
+  await destination.press("ArrowDown");
+  await destination.press("Enter");
+  await expect(destination).toHaveValue("India Gate, New Delhi, India");
+  await page.getByRole("button",{name:"Activate Sentinel Monitoring"}).click();
+  const stored = await request.get("http://localhost:8000/api/v1/sentinel/sessions/active",{headers});
+  await expect.poll(async () => {
+    const response = await request.get(stored.url(),{headers});
+    return (await response.json())?.destination_lat;
+  }).toBe(28.6129332);
+});
+
+test("relay acknowledgement can be retried after a temporary failure", async ({page, request}) => {
+  const alert = await request.post("http://localhost:8000/api/v1/sentinel/silent-assist",{
+    headers:{Authorization:"Bearer mock-user-relay-retry"}, data:{is_demo:true},
+  });
+  expect(alert.ok()).toBe(true);
+  const token = (await alert.json()).relay_token;
+  await page.route(`**/relay/${token}/acknowledge`,route=>route.fulfill({status:503,json:{message:"Temporary failure"}}),{times:1});
+  await page.goto("/relay/"+token);
+  const responder = page.getByRole("textbox",{name:/name/i}).first();
+  await responder.fill("Synthetic responder");
+  const button = page.getByRole("button",{name:/Acknowledge & Confirm/i});
+  await button.click();
+  await expect(page.getByRole("alert").filter({hasText:"try again"})).toBeVisible();
+  await expect(responder).toHaveValue("Synthetic responder");
+  await button.click();
+  await expect(page.getByText("Response Recorded")).toBeVisible();
+});
+
+test("desktop login introduction has readable text and street zoom is unobstructed", async ({page}) => {
+  await page.setViewportSize({width:1440,height:900});
+  await page.goto("/login");
+  const intro = page.getByRole("heading", {name:"A private record, on your terms."});
+  await expect(intro).toHaveCSS("color", "rgb(255, 255, 255)");
+  const tile = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jQ7sAAAAASUVORK5CYII=", "base64");
+  await page.route("https://tile.openstreetmap.org/**", route=>route.fulfill({contentType:"image/png",body:tile}));
+  await login(page);
+  await expect(page.locator(".leaflet-tile-loaded").first()).toBeVisible();
+  const zoom = page.getByRole("button",{name:"Zoom in"}).first();
+  await expect(zoom).toBeVisible();
+  await zoom.click();
 });

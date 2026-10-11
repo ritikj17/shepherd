@@ -19,8 +19,15 @@ Use a fictional case and a test mailbox. The public app runs at [getshepherd.ver
 
 ## Explore Settings and offline behavior
 
-10. **Profile** saves your display name. **Privacy and data handling** explains evidence and analysis. **Local preferences** apply to this browser. **Device privacy** controls language for the safety actions, Dark theme, discreet branding, Quick Exit destination, and separate regular and duress PINs. Enable one preference at a time, then choose **Save device preferences**. Test your regular PIN on synthetic data first. Quick Exit replaces the current page with the configured neutral site.
+10. **Profile** saves your display name. **Privacy and data handling** explains evidence and analysis. **Local preferences** apply to this browser. **Device privacy** controls language for the safety actions, Dark theme, discreet branding, and separate regular and duress PINs. Enable one preference at a time, then choose **Save device preferences**. Test your regular PIN on synthetic data first.
 11. **Your data** exports account records as JSON. Keep the file private. Use account deletion only with a disposable test account because it requests removal of its data. Use **Sign out** to end the current session, or the all-devices option to revoke sessions globally.
 12. **Offline** preserves a local incident draft and can offer an SMS draft for you to send manually. Analysis, hosted storage and remote delivery need connectivity. Compatible browsers may offer app installation once per browser profile and site. Dismissing the offer keeps it dismissed while the browser retains the site setting.
 
 See the [operations runbook](RUNBOOK.md) for hosted prerequisites. Use confirmation and recovery emails only after verifying that Supabase redirects to the public website.
+
+
+## Map providers and live delivery
+
+The default map uses OpenStreetMap tiles and Photon place search. Both services are best effort. Selecting a result attaches coordinates to the journey. Typing a name is enough to record a journey, and route deviation requires coordinates. Destination queries go to the place provider. Map requests reveal the visible area to the tile provider. For higher usage, configure a supported tile service and set `NEXT_PUBLIC_PHOTON_URL` to an operated Photon endpoint before rebuilding. Google Maps is not required for this setup.
+
+To share a real relay, start a journey, choose whether to include the last recorded position, and trigger Silent Assist only with a consenting test recipient during rehearsal. Copy the generated link and open it in another browser to acknowledge it. The recipient link is valid for four hours. The hosted app uses mock delivery. To enable SMS or email, configure the relevant provider in the API environment and verify both the contact invitation and alert end to end. Real helpline referral requires a contracted receiving organization and signed endpoint. See the [runbook](RUNBOOK.md) and [partner guide](PARTNER_INTEGRATION.md).

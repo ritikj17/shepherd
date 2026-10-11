@@ -284,8 +284,12 @@ html[data-theme="dark"] {
 }
 
 
-@media (width < 64rem) {
-  body:has([data-mobile-quick-exit]) .fixed-quick-exit {
-    display: none;
-  }
+/* Keep Leaflet controls legible above tiles in both themes. */
+.leaflet-container .leaflet-bar a {
+  background: var(--card);
+  color: var(--card-foreground);
+  border-color: var(--input);
+  font-family: var(--font-ui);
+  cursor: pointer;
 }
+.leaflet-container .leaflet-bar a:hover { background: var(--muted); }

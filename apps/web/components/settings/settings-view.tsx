@@ -138,11 +138,19 @@ export function SettingsView() {
         actions={<MockDataBadge />}
       />
 
-      <AccountData />
-      <DeviceSettings />
-      <div className="grid gap-4 lg:grid-cols-[1fr_360px]">
+      <nav aria-label="Settings sections" className="flex flex-wrap gap-2 text-sm">
+        {[
+          ["device-privacy", "Device privacy"], ["your-data", "Your data"], ["profile", "Profile"],
+          ["privacy", "Privacy"], ["preferences", "Preferences"], ["sessions", "Sessions"],
+        ].map(([id, title]) => <a key={id} href={`#${id}`} className="inline-flex min-h-10 cursor-pointer items-center rounded-full border bg-card px-4 font-medium text-primary hover:bg-accent">{title}</a>)}
+      </nav>
+      <div className="grid items-start gap-4 lg:grid-cols-2">
+        <DeviceSettings />
+        <AccountData />
+      </div>
+      <div className="grid items-start gap-4 lg:grid-cols-2">
         <div className="space-y-4">
-          <Card>
+          <Card id="profile" className="scroll-mt-20">
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <UserRound className="size-4 text-muted-foreground" />
@@ -274,7 +282,7 @@ export function SettingsView() {
             </CardContent>
           </Card>
 
-          <Card>
+          <Card id="preferences" className="scroll-mt-20">
             <CardHeader>
               <CardTitle>Local preferences</CardTitle>
               <CardDescription>
@@ -365,7 +373,7 @@ export function SettingsView() {
             </CardContent>
           </Card>
 
-          <Card>
+          <Card id="sessions" className="scroll-mt-20">
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <MonitorSmartphone className="size-4 text-muted-foreground" />

@@ -4,6 +4,8 @@ import { apiRequest, errorMessage } from "@/lib/api/client";
 import { useAuth } from "@/lib/auth/auth-provider";
 import { clearIncidentDraft } from "@/lib/offline/draft";
 import Link from "next/link";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 
 export function AccountData() {
   const {signOut,isDemoSession}=useAuth();
@@ -23,11 +25,11 @@ export function AccountData() {
       clearIncidentDraft();sessionStorage.removeItem("shepherd.last.location");await signOut();location.replace("/");
     }catch(e){setMessage(errorMessage(e));}
   }
-  return <section className="grid max-w-xl gap-3 rounded-xl border p-5"><h2 className="text-lg font-semibold">Your data</h2>
-    <p>Download account records, evidence hashes, referral consent and partner access history. An exported file remains on this device until you remove it.</p>
-    <button className="min-h-11 rounded border" onClick={download}>Export account records</button>
-    <label>Type DELETE to remove this account and its stored files <input value={confirmation} onChange={e=>setConfirmation(e.target.value)}/></label>
-    <button className="min-h-11 rounded border" disabled={confirmation!=="DELETE"} onClick={remove}>Delete account data</button>
+  return <section id="your-data" className="grid scroll-mt-20 gap-4 rounded-xl border bg-card p-5 sm:p-6"><h2 className="text-lg font-semibold">Your data</h2>
+    <p className="text-sm leading-relaxed text-muted-foreground">Download account records, evidence hashes, referral consent and partner access history. An exported file remains on this device until you remove it.</p>
+    <Button variant="outline" className="justify-self-start" onClick={download}>Export account records</Button>
+    <label className="grid gap-1.5 border-t pt-4 text-sm font-medium">Type DELETE to remove this account and its stored files <Input placeholder="DELETE" value={confirmation} onChange={e=>setConfirmation(e.target.value)}/></label>
+    <Button variant="destructive" className="justify-self-start" disabled={confirmation!=="DELETE"} onClick={remove}>Delete account data</Button>
     {isDemoSession && <button className="min-h-11 rounded border" onClick={async ()=>{
       if(!window.confirm("Replace this shared demo account with fresh sample records?"))return;
       try{await apiRequest("/account/reset-demo",{method:"POST",body:{confirmation:"DELETE"},timeoutMs:90000});setMessage("Demo records restored.");}

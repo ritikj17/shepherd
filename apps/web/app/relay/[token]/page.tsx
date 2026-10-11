@@ -20,6 +20,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { acknowledgeRelay, getRelayDetails } from "@/lib/api/sentinel";
+import { ApiRequestError } from "@/lib/api/client";
 import type { ContactRelayData } from "@/lib/types/sentinel";
 
 interface RelayPageProps {
@@ -37,6 +38,7 @@ export default function RescueRelayPage({ params }: RelayPageProps) {
   // Form
   const [responderName, setResponderName] = useState("");
   const [responderNote, setResponderNote] = useState("");
+  const [responseError, setResponseError] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [acknowledged, setAcknowledged] = useState(false);
 
@@ -76,6 +78,7 @@ export default function RescueRelayPage({ params }: RelayPageProps) {
   const handleAcknowledge = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!responderName.trim()) return;
+    setResponseError("");
     setSubmitting(true);
     try {
       const updated = await acknowledgeRelay(token, {
@@ -85,7 +88,12 @@ export default function RescueRelayPage({ params }: RelayPageProps) {
       setRelayData(updated);
       setAcknowledged(true);
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : "Failed to record acknowledgement.");
+      if (err instanceof ApiRequestError && (err.status === 404 || err.status === 410)) {
+        setRelayData(null);
+        setError(err.status === 410 ? "This relay link has expired." : "This relay link is unavailable.");
+      } else {
+        setResponseError("Could not record your response. Check your connection and try again.");
+      }
     } finally {
       setSubmitting(false);
     }
@@ -204,6 +212,7 @@ export default function RescueRelayPage({ params }: RelayPageProps) {
                     id="responderName"
                     placeholder="e.g. Pooja Sharma, Mom, Rahul"
                     value={responderName}
+                    maxLength={255}
                     onChange={(e) => setResponderName(e.target.value)}
                     required
                   />
@@ -217,11 +226,13 @@ export default function RescueRelayPage({ params }: RelayPageProps) {
                     id="responderNote"
                     placeholder="e.g., I am calling you now / I am on my way to your location."
                     value={responderNote}
+                    maxLength={500}
                     onChange={(e) => setResponderNote(e.target.value)}
                     rows={2}
                   />
                 </div>
 
+                {responseError && <p role="alert" className="text-sm text-destructive">{responseError}</p>}
                 <Button
                   type="submit"
                   className="w-full bg-emerald-800 text-xs font-semibold text-white hover:bg-emerald-900 active:scale-[0.99]"
