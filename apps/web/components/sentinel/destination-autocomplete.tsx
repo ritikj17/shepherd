@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useState, useCallback } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Input } from "@/components/ui/input";
-import { MapPin, Loader2 } from "lucide-react";
+import { MapPin } from "lucide-react";
 
 interface DestinationAutocompleteProps {
   value: string;
@@ -13,136 +13,101 @@ interface DestinationAutocompleteProps {
   className?: string;
 }
 
-interface NominatimPlace {
-  place_id: number;
-  display_name: string;
-  lat: string;
-  lon: string;
-  name?: string;
+interface Place { label: string; lat: number; lng: number }
+interface LegacyPlace { display_name: string; lat: string; lon: string }
+interface PhotonFeature {
+  geometry?: { coordinates?: number[] };
+  properties?: { name?: string; street?: string; city?: string; state?: string; country?: string };
 }
 
 export function DestinationAutocomplete({
-  value,
-  onChange,
-  placeholder = "e.g., Central Metro Station, Office, Home",
-  required,
-  id = "destination",
-  className,
+  value, onChange, placeholder = "Search for a place or address", required,
+  id = "destination", className,
 }: DestinationAutocompleteProps) {
-  const containerRef = useRef<HTMLDivElement>(null);
-  const [suggestions, setSuggestions] = useState<NominatimPlace[]>([]);
-  const [isOpen, setIsOpen] = useState(false);
-  const [isLoading, setIsLoading] = useState(false);
-  const debounceTimerRef = useRef<NodeJS.Timeout | null>(null);
+  const [query, setQuery] = useState("");
+  const [places, setPlaces] = useState<Place[]>([]);
+  const [focused, setFocused] = useState(false);
+  const [active, setActive] = useState(-1);
+  const [status, setStatus] = useState("");
+  const container = useRef<HTMLDivElement>(null);
+  const search = query.trim();
 
-  const fetchSuggestions = useCallback(async (query: string) => {
-    const base = process.env.NEXT_PUBLIC_GEOCODER_URL;
-    if (!base || !query || query.trim().length < 3) {
-      setSuggestions([]);
-      setIsOpen(false);
-      return;
-    }
-
-    setIsLoading(true);
-    try {
-      const url = `${base}?format=json&q=${encodeURIComponent(query)}&limit=5&addressdetails=1`;
-      const res = await fetch(url, {
-        headers: {
-          "Accept-Language": "en",
-        },
-      });
-      if (res.ok) {
-        const data: NominatimPlace[] = await res.json();
-        setSuggestions(data);
-        setIsOpen(data.length > 0);
-      }
-    } catch {
-      // Gracefully fall back to plain input on network glitch
-      setSuggestions([]);
-    } finally {
-      setIsLoading(false);
-    }
-  }, []);
-
-  const handleInputChange = (text: string) => {
-    onChange(text);
-
-    if (debounceTimerRef.current) {
-      clearTimeout(debounceTimerRef.current);
-    }
-
-    debounceTimerRef.current = setTimeout(() => {
-      fetchSuggestions(text);
-    }, 350);
-  };
-
-  const handleSelectPlace = (place: NominatimPlace) => {
-
-    const lat = parseFloat(place.lat);
-    const lng = parseFloat(place.lon);
-    onChange(place.display_name, lat, lng);
-    setIsOpen(false);
-  };
-
-  // Close dropdown on click outside
   useEffect(() => {
-    function handleClickOutside(event: MouseEvent) {
-      if (containerRef.current && !containerRef.current.contains(event.target as Node)) {
-        setIsOpen(false);
+    if (!focused || search.length < 3) return;
+    const controller = new AbortController();
+    const timer = window.setTimeout(async () => {
+      setStatus("Searching destinations…");
+      try {
+        const legacyEndpoint = process.env.NEXT_PUBLIC_GEOCODER_URL;
+        const endpoint = new URL(legacyEndpoint || process.env.NEXT_PUBLIC_PHOTON_URL || "https://photon.komoot.io/api/");
+        if (legacyEndpoint) endpoint.searchParams.set("format", "json");
+        endpoint.searchParams.set("q", search);
+        endpoint.searchParams.set("limit", "5");
+        const response = await fetch(endpoint, { signal: controller.signal, credentials: "omit" });
+        if (!response.ok) throw new Error("Place search unavailable");
+        const data = await response.json();
+        const results: Place[] = (legacyEndpoint
+          ? (data as LegacyPlace[]).map(place => ({ label: place.display_name, lat: Number(place.lat), lng: Number(place.lon) }))
+          : ((data as {features?: PhotonFeature[]}).features || []).map(feature => {
+          const [lng, lat] = feature.geometry?.coordinates ?? [];
+          const fields = feature.properties ?? {};
+          const label = [...new Set([fields.name || fields.street, fields.city, fields.state, fields.country].filter(Boolean))].join(", ");
+            return { label, lat, lng };
+          })).filter(place => place.label && Number.isFinite(place.lat) && Number.isFinite(place.lng));
+        if (!controller.signal.aborted) {
+          setPlaces(results);
+          setStatus(results.length ? "" : "No matching places. Try adding a city.");
+        }
+      } catch {
+        if (!controller.signal.aborted) setStatus("Place search is unavailable. You can enter a destination manually.");
       }
-    }
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
-      if (debounceTimerRef.current) clearTimeout(debounceTimerRef.current);
-    };
-  }, []);
+    }, 450);
+    return () => { clearTimeout(timer); controller.abort(); };
+  }, [search, focused]);
 
+  function select(place: Place) {
+    onChange(place.label, place.lat, place.lng);
+    setQuery("");
+    setPlaces([]);
+    setStatus("");
+    setActive(-1);
+  }
+
+  const open = focused && places.length > 0;
   return (
-    <div ref={containerRef} className="relative w-full">
-      {process.env.NEXT_PUBLIC_GEOCODER_URL && <p>Destination searches are sent to the configured geocoder.</p>}
-      <div className="relative">
-        <Input
-          id={id}
-          type="text"
-          placeholder={placeholder}
-          value={value}
-          onChange={(e) => handleInputChange(e.target.value)}
-          onFocus={() => {
-            if (suggestions.length > 0) setIsOpen(true);
-          }}
-          required={required}
-          className={className}
-          autoComplete="off"
-        />
-        {isLoading && (
-          <div className="absolute right-2.5 top-2.5 flex items-center justify-center text-muted-foreground">
-            <Loader2 className="size-4 animate-spin" />
-          </div>
-        )}
-      </div>
-
-      {isOpen && suggestions.length > 0 && (
-        <ul className="absolute left-0 right-0 top-full z-50 mt-1 max-h-56 overflow-y-auto rounded-lg border border-border bg-popover p-1 shadow-md">
-          {suggestions.map((item) => (
-            <li
-              key={item.place_id}
-              onClick={() => handleSelectPlace(item)}
-              className="flex cursor-pointer items-start gap-2 rounded-md px-2.5 py-1.5 text-xs text-popover-foreground transition-colors hover:bg-muted"
-            >
-              <MapPin className="mt-0.5 size-3.5 shrink-0 text-primary" />
-              <div className="flex flex-col overflow-hidden">
-                <span className="font-semibold truncate">
-                  {item.display_name.split(",")[0]}
-                </span>
-                <span className="text-[10px] text-muted-foreground truncate">
-                  {item.display_name}
-                </span>
-              </div>
-            </li>
-          ))}
-        </ul>
-      )}
+    <div ref={container} className="relative" onBlur={e => {
+      if (!container.current?.contains(e.relatedTarget)) setFocused(false);
+    }}>
+      <Input id={id} value={value} placeholder={placeholder} autoComplete="off" required={required}
+        maxLength={255} className={className} role="combobox" aria-autocomplete="list"
+        aria-controls={`${id}-results`} aria-expanded={open}
+        aria-activedescendant={open && active >= 0 ? `${id}-result-${active}` : undefined}
+        onFocus={() => setFocused(true)}
+        onChange={e => {
+          onChange(e.target.value);
+          setPlaces([]); setStatus(""); setActive(-1); setQuery(e.target.value.slice(0, 160));
+        }}
+        onKeyDown={e => {
+          if (e.key === "Escape") { setPlaces([]); setActive(-1); return; }
+          if (!open) return;
+          if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+            e.preventDefault();
+            setActive(index => e.key === "ArrowDown" ? (index + 1) % places.length : (index <= 0 ? places.length - 1 : index - 1));
+          }
+          if (e.key === "Enter" && active >= 0) { e.preventDefault(); select(places[active]); }
+        }} />
+      <ul id={`${id}-results`} role="listbox" aria-label="Suggested destinations" hidden={!open}
+        className="absolute inset-x-0 top-full z-50 mt-1 max-h-64 overflow-auto rounded-lg border border-input bg-popover p-1 text-popover-foreground shadow-lg">
+        {places.map((place, index) => (
+          <li key={`${place.lng}-${place.lat}-${index}`} id={`${id}-result-${index}`} role="option" aria-selected={active === index}
+            onMouseDown={e => e.preventDefault()} onClick={() => select(place)}
+            className="flex min-h-11 cursor-pointer items-center gap-2 rounded-md px-3 py-2 text-sm hover:bg-accent aria-selected:bg-accent">
+            <MapPin aria-hidden="true" className="size-4 shrink-0 text-primary" />{place.label}
+          </li>
+        ))}
+      </ul>
+      <p className="mt-1 text-xs text-muted-foreground">Search text is sent to the map provider.</p>
+      {focused && status && <p className="mt-1 text-sm text-muted-foreground" role="status">{status}</p>}
     </div>
   );
 }

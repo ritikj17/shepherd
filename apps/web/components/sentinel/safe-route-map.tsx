@@ -1,5 +1,7 @@
 "use client";
 
+import { addStreetTiles } from "@/lib/maps";
+
 import { useEffect, useRef, useState } from "react";
 import type { ConcernLevel, SentinelSession } from "@/lib/types/sentinel";
 
@@ -25,6 +27,7 @@ export function SafeRouteMap({
   const mapRef = useRef<import("leaflet").Map | null>(null);
   const layerGroupRef = useRef<import("leaflet").LayerGroup | null>(null);
   const userMarkerRef = useRef<import("leaflet").Marker | null>(null);
+  const [tilesUnavailable, setTilesUnavailable] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
@@ -53,15 +56,8 @@ export function SafeRouteMap({
             attributionControl: true,
           });
 
-          const cartoKey = process.env.NEXT_PUBLIC_CARTO_API_KEY || "";
-          const tileUrl = `https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png?key=${cartoKey}`;
-
-          if (cartoKey) L.tileLayer(tileUrl, {
-            attribution:
-              '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>',
-            maxZoom: 19,
-            subdomains: "abcd",
-          }).addTo(map);
+          map.zoomControl.setPosition("topright");
+          addStreetTiles(L, map, available => setTilesUnavailable(!available));
 
           mapRef.current = map;
           layerGroupRef.current = L.layerGroup().addTo(map);
@@ -202,6 +198,7 @@ export function SafeRouteMap({
 
   return (
     <div className="relative h-52 w-full overflow-hidden rounded-xl border border-zinc-200 shadow-xs dark:border-zinc-800 z-0">
+      {tilesUnavailable && !isLoading && <p role="status" className="pointer-events-none absolute bottom-6 left-3 z-[500] rounded bg-background px-2 py-1 text-xs text-foreground">Street tiles are temporarily unavailable.</p>}
       {isLoading && (
         <div className="absolute inset-0 z-10 flex animate-pulse items-center justify-center bg-zinc-100 text-xs text-zinc-700 dark:bg-zinc-800 dark:text-zinc-200">
           Loading Safe Corridor Map...

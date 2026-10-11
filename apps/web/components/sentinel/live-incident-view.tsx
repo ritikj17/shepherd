@@ -44,13 +44,14 @@ export function LiveIncidentView({
   const [contacts, setContacts] = useState<TrustedContact[]>([]);
   const [overridePhones, setOverridePhones] = useState<Record<string, string>>({});
   const [copied, setCopied] = useState(false);
+  const [copyError, setCopyError] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
 
   useEffect(() => {
     async function loadContacts() {
       try {
         const res = await listTrustedContacts();
-        setContacts(res.items || []);
+        setContacts((res.items || []).filter(contact => contact.recipient_verified && contact.contact_method === "phone"));
       } catch {
         // Soft fail
       }
@@ -87,10 +88,11 @@ export function LiveIncidentView({
     const url = `${origin}/relay/${relayToken}`;
     try {
       await navigator.clipboard.writeText(url);
+      setCopyError(false);
       setCopied(true);
       setTimeout(() => setCopied(false), 2500);
     } catch {
-      // Fallback
+      setCopyError(true);
     }
   };
 
@@ -177,7 +179,7 @@ export function LiveIncidentView({
         </CardContent>
       </Card>
 
-      {/* Direct Dispatch to Trusted Contacts (WhatsApp, SMS, Call) */}
+      {/* Share with confirmed phone contacts (WhatsApp, SMS, Call) */}
       {contacts.length > 0 && relayToken && (
         <Card className="border-emerald-200 bg-emerald-50/50 shadow-xs dark:border-emerald-900/60 dark:bg-emerald-950/20">
           <CardHeader className="pb-2">
@@ -185,13 +187,13 @@ export function LiveIncidentView({
               <div className="flex items-center gap-2">
                 <Send className="size-4 text-emerald-700 dark:text-emerald-400" />
                 <CardTitle className="text-sm font-bold text-emerald-950 dark:text-emerald-100">
-                  Direct Dispatch to Trusted Contacts
+                  Share with confirmed phone contacts
                 </CardTitle>
               </div>
-              <Badge className="bg-emerald-600 text-white text-[10px]">Instant 1-Tap</Badge>
+
             </div>
             <CardDescription className="text-xs text-emerald-900/80 dark:text-emerald-300/80">
-              Deliver your emergency rescue relay link directly to your contact&apos;s phone via WhatsApp or native phone SMS without carrier gateway delays.
+              Open a message draft in WhatsApp or SMS, then send it to the selected contact.
             </CardDescription>
           </CardHeader>
 
@@ -199,7 +201,7 @@ export function LiveIncidentView({
             {contacts.map((c) => {
               const origin = typeof window !== "undefined" ? window.location.origin : "http://localhost:3000";
               const relayLink = `${origin}/relay/${relayToken}`;
-              const emergencyMsg = `🚨 EMERGENCY ALERT: I have triggered a distress signal in SHEPHERD. Please open my live GPS location and confirm you are responding:\n${relayLink}`;
+              const emergencyMsg = `🚨 EMERGENCY ALERT: I have triggered a distress signal in SHEPHERD. Please open my last shared location, if available, and confirm you are responding:\n${relayLink}`;
               const phone = overridePhones[c.id] !== undefined ? overridePhones[c.id] : (c.contact_value || "");
               const cleanDigits = phone.replace(/[^0-9]/g, "");
               const phoneWithCountry = cleanDigits.length === 10 ? `91${cleanDigits}` : cleanDigits;
@@ -298,7 +300,7 @@ export function LiveIncidentView({
               </Badge>
             </div>
             <CardDescription className="text-xs text-amber-900/80 dark:text-amber-300/80">
-              Trusted contacts receive a secure tokenized link to view live coordinates and acknowledge assistance.
+              Share this link with someone you trust. It expires after four hours and shows the last shared location when available.
             </CardDescription>
           </CardHeader>
 
@@ -319,13 +321,14 @@ export function LiveIncidentView({
                 ) : (
                   <>
                     <Copy className="mr-1.5 size-3.5 text-amber-700" />
-                    Copy Rescue Relay Link (/relay/{relayToken.slice(0, 8)}...)
+                    Copy relay link
                   </>
                 )}
               </Button>
 
               <a
                 href={`/relay/${relayToken}`}
+                aria-label="Open relay link"
                 target="_blank"
                 rel="noreferrer"
                 className="inline-flex h-9 items-center justify-center rounded-md border border-amber-300 bg-white px-3 text-xs font-medium text-amber-900 hover:bg-amber-100 dark:border-amber-800 dark:bg-zinc-900 dark:text-amber-200"
@@ -333,6 +336,8 @@ export function LiveIncidentView({
                 <ExternalLink className="size-3.5" />
               </a>
             </div>
+
+            {copyError && <p role="status" className="text-sm">Copy is unavailable. Open the relay and copy its address from your browser.</p>}
 
             {relayData?.status === "acknowledged" && (
               <div className="rounded-md border border-emerald-300 bg-emerald-50 p-2.5 text-xs text-emerald-900 dark:border-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-200">

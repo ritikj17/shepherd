@@ -438,6 +438,13 @@ export function MonitoringView({
             currentCoords={lastCoords}
             corridorRadiusMeters={200}
           />
+          {currentSession.destination_lat != null && currentSession.destination_lng != null && (
+            <a className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-input bg-card px-3 text-sm font-medium text-primary hover:bg-accent"
+              href={`https://www.google.com/maps/dir/?api=1&destination=${currentSession.destination_lat},${currentSession.destination_lng}`}
+              target="_blank" rel="noopener noreferrer">
+              <Navigation aria-hidden="true" className="size-4" /> Open directions in Google Maps
+            </a>
+          )}
 
           {gpsError && (
             <div className="flex items-center gap-2 rounded-md border border-amber-200 bg-amber-50 p-2 text-xs text-amber-800 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-300">

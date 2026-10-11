@@ -1,5 +1,7 @@
 "use client";
 
+import { addStreetTiles } from "@/lib/maps";
+
 import * as React from "react";
 import Link from "next/link";
 import {
@@ -82,7 +84,7 @@ const PRESET_CORRIDORS: CorridorPreset[] = [
     safeRoute: {
       id: "safe",
       name: "Sample corridor",
-      badge: "Safest Choice",
+      badge: "Sample corridor",
       badgeVariant: "default",
       distanceKm: 1.3,
       durationMins: 17,
@@ -150,7 +152,7 @@ const PRESET_CORRIDORS: CorridorPreset[] = [
     safeRoute: {
       id: "safe",
       name: "Sample corridor",
-      badge: "Safest Choice",
+      badge: "Sample corridor",
       badgeVariant: "default",
       distanceKm: 1.6,
       durationMins: 21,
@@ -211,7 +213,7 @@ const PRESET_CORRIDORS: CorridorPreset[] = [
     safeRoute: {
       id: "safe",
       name: "Sample corridor",
-      badge: "Safest Choice",
+      badge: "Sample corridor",
       badgeVariant: "default",
       distanceKm: 1.2,
       durationMins: 15,
@@ -264,6 +266,7 @@ const PRESET_CORRIDORS: CorridorPreset[] = [
 ];
 
 export function SafeRouteNavigator() {
+  const [tilesUnavailable, setTilesUnavailable] = React.useState(false);
   const [selectedPresetId, setSelectedPresetId] = React.useState<string>("metro-cyberhub");
   const [selectedRouteType, setSelectedRouteType] = React.useState<"safe" | "shortest">("safe");
   const [showLightingLayer, setShowLightingLayer] = React.useState(true);
@@ -303,15 +306,8 @@ export function SafeRouteNavigator() {
           });
 
           // Authenticated high-DPI CARTO Voyager tiles with user API key
-          const cartoKey = process.env.NEXT_PUBLIC_CARTO_API_KEY || "";
-          const tileUrl = `https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png?key=${cartoKey}`;
-
-          if (cartoKey) L.tileLayer(tileUrl, {
-            attribution:
-              '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>',
-            maxZoom: 19,
-            subdomains: "abcd",
-          }).addTo(map);
+          map.zoomControl.setPosition("topright");
+          addStreetTiles(L, map, available => setTilesUnavailable(!available));
 
           mapInstanceRef.current = map;
           layersGroupRef.current = L.layerGroup().addTo(map);
@@ -557,7 +553,7 @@ export function SafeRouteNavigator() {
                 </div>
               </div>
               <Badge className="bg-emerald-600/15 text-emerald-800 dark:text-emerald-300 border-0 text-[10px] font-semibold">
-                Safety Score: {currentCorridor.safeRoute.safetyScore}/100
+                Sample score: {currentCorridor.safeRoute.safetyScore}/100
               </Badge>
             </div>
 
@@ -623,7 +619,7 @@ export function SafeRouteNavigator() {
                 </div>
               </div>
               <Badge className="bg-amber-600/15 text-amber-800 dark:text-amber-300 border-0 text-[10px] font-semibold">
-                Safety Score: {currentCorridor.shortestRoute.safetyScore}/100
+                Sample score: {currentCorridor.shortestRoute.safetyScore}/100
               </Badge>
             </div>
 
@@ -704,25 +700,22 @@ export function SafeRouteNavigator() {
           {/* Real Leaflet Map Canvas */}
           <div className="relative h-72 sm:h-80 w-full overflow-hidden rounded-xl border border-border bg-card shadow-inner z-0">
             <div ref={mapContainerRef} className="h-full w-full z-0" />
+            {tilesUnavailable && <p role="status" className="pointer-events-none absolute bottom-6 left-3 z-[500] max-w-[75%] rounded bg-background px-2 py-1 text-xs text-foreground">Street tiles are temporarily unavailable.</p>}
 
             {/* Floating Top Route Legend */}
-            <div className="absolute top-2.5 left-2.5 z-[1000] flex flex-wrap items-center gap-2 rounded-lg border border-border/80 bg-background/95 px-2.5 py-1.5 text-[11px] shadow-sm backdrop-blur-xs">
+            <div className="absolute top-2.5 left-2.5 pointer-events-none z-[500] flex flex-wrap items-center gap-2 rounded-lg border border-border/80 bg-background/95 px-2.5 py-1.5 text-[11px] shadow-sm backdrop-blur-xs">
               <div className="flex items-center gap-1.5">
                 <span className="size-2.5 rounded-full bg-[#0f5a4e]" />
-                <span className="font-semibold text-foreground">Safe Route</span>
+                <span className="font-semibold text-foreground">Sample corridor</span>
               </div>
               <span className="text-muted-foreground">|</span>
               <div className="flex items-center gap-1.5">
                 <span className="size-2.5 rounded-full bg-[#b45309]" />
-                <span className="font-medium text-muted-foreground">Shortest Path</span>
+                <span className="font-medium text-muted-foreground">Direct example</span>
               </div>
             </div>
 
-            {/* Floating Bottom Live Tile Indicator */}
-            <div className="absolute bottom-2.5 right-2.5 z-[1000] flex items-center gap-1.5 rounded-full border border-border/80 bg-background/95 px-2.5 py-1 text-[11px] font-medium shadow-xs backdrop-blur-xs text-foreground">
-              <span className="size-2 rounded-full bg-emerald-500 animate-pulse" />
-              <span>Leaflet · OpenStreetMap</span>
-            </div>
+
           </div>
         </div>
 
@@ -735,7 +728,7 @@ export function SafeRouteNavigator() {
               Illustrative stops on {activeRoute.name}
             </h5>
             <span className="text-[11px] text-muted-foreground">
-              {activeRoute.safeHavenCount} active safe spots
+              {activeRoute.safeHavenCount} sample stops
             </span>
           </div>
 

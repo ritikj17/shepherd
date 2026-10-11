@@ -68,6 +68,7 @@ export function SentinelHubView() {
   const [travelMode, setTravelMode] = useState<TravelMode>("walking");
   const [durationMinutes, setDurationMinutes] = useState<number>(30);
   const [corridorRadius, setCorridorRadius] = useState<number>(200);
+  const [shareLocation, setShareLocation] = useState(false);
   const [contacts, setContacts] = useState<TrustedContact[]>([]);
   const [selectedContactIds, setSelectedContactIds] = useState<string[]>([]);
   const [loading, setLoading] = useState(false);
@@ -86,7 +87,7 @@ export function SentinelHubView() {
         }
         setContacts(contactList.items || []);
         if (contactList.items?.length > 0) {
-          setSelectedContactIds(contactList.items.map((c) => c.id));
+          setSelectedContactIds(contactList.items.filter(c => c.recipient_verified).map(c => c.id));
         }
       } catch {
         // Soft fail
@@ -137,7 +138,7 @@ export function SentinelHubView() {
         start_lng: startLng,
         deviation_threshold_meters: corridorRadius,
         trusted_contact_ids: selectedContactIds,
-        share_location: true,
+        share_location: shareLocation,
       });
 
       setActiveSession(session);
@@ -167,7 +168,7 @@ export function SentinelHubView() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          {activeSession && !liveIncidentId && (
+          {activeSession?.incident_id && !liveIncidentId && (
             <Button
               type="button"
               variant="destructive"
@@ -221,7 +222,7 @@ export function SentinelHubView() {
           onValueChange={(val) => setActiveTab(val as "monitor" | "simulator")}
           className="space-y-4"
         >
-          <TabsList className="grid w-full grid-cols-2">
+          <TabsList className={`grid w-full ${canSimulate ? "grid-cols-2" : "grid-cols-1"}`}>
             <TabsTrigger value="monitor" className="flex items-center gap-1.5">
               <Navigation className="size-4" />
               <span>Start Safety Journey</span>
@@ -347,11 +348,11 @@ export function SentinelHubView() {
                   <div className="rounded-lg border border-zinc-100 bg-zinc-50 p-3 text-xs text-zinc-600 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400">
                     <div>
                       <span className="font-semibold text-zinc-800 dark:text-zinc-200">
-                        SafeCircle Contacts Linked:
+                        Confirmed SafeCircle contacts
                       </span>
-                      {contacts.length > 0 ? (
+                      {contacts.some(c => c.recipient_verified) ? (
                         <div className="flex flex-wrap gap-1.5 mt-1">
-                          {contacts.map((c) => (
+                          {contacts.filter(c => c.recipient_verified).map((c) => (
                             <span
                               key={c.id}
                               className="rounded-full bg-emerald-50 border border-emerald-200 px-2 py-0.5 text-[10px] text-emerald-800 dark:bg-emerald-950 dark:border-emerald-900 dark:text-emerald-300"
@@ -362,21 +363,25 @@ export function SentinelHubView() {
                         </div>
                       ) : (
                         <div className="mt-1">
-                          <span className="text-zinc-500">None added yet — add contacts in SafeCircle</span>
+                          <span className="text-zinc-500">Add and confirm a recipient in SafeCircle. You can still copy the relay link.</span>
                         </div>
                       )}
                     </div>
                     <div className="flex items-center justify-between mt-2 pt-2 border-t border-zinc-200/60 dark:border-zinc-800">
                       <span className="font-semibold text-zinc-800 dark:text-zinc-200">
-                        Route Corridor Tolerance:
+                        Route check:
                       </span>
-                      <span>200 meters</span>
+                      <span>{destLat !== undefined ? "Approximate corridor" : "Choose a suggestion for route deviation"}</span>
                     </div>
                   </div>
 
+                  <label className="flex cursor-pointer items-start gap-2 text-sm">
+                    <input className="mt-1 size-5 shrink-0 cursor-pointer accent-primary" type="checkbox" checked={shareLocation} onChange={e => setShareLocation(e.target.checked)} />
+                    Include my last recorded position when I create a relay during this journey
+                  </label>
                   <Button
                     type="submit"
-                    className="h-11 w-full bg-linear-to-r from-[#C65D89] to-[#DF8EAF] text-sm font-semibold text-white hover:from-[#A74773] hover:to-[#C65D89] active:scale-[0.99] shadow-sm"
+                    className="h-11 w-full text-sm font-semibold"
                     disabled={loading}
                   >
                     <Shield className="mr-2 size-4" />
