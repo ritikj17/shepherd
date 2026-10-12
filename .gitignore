@@ -43,3 +43,14 @@ uploads/
 playwright-report/
 test-results/
 supabase/.temp/
+
+# Local deployment credentials and generated tooling files
+.envrc
+.envrc.*
+*.env.local
+*.env.hosted
+*.p12
+*.pfx
+.vercel/
+supabase/.branches/
+/apps/web/next-env.d.ts
