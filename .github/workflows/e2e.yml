@@ -11,6 +11,10 @@ jobs:
       - uses: actions/setup-python@v5
         with: {python-version-file: .python-version}
       - run: docker compose up --build --wait web
+      - name: Check container demo cookie endpoint
+        run: |
+          status=$(curl -sS -o /dev/null -w '%{http_code}' -H 'Origin: http://localhost:3000' -X POST http://localhost:3000/api/demo)
+          test "$status" = 204
       - run: |
           pip install -r services/api/requirements.lock
           python scripts/seed_demo.py

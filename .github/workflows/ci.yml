@@ -28,13 +28,15 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: supabase/setup-cli@v1
-        with: {version: latest}
+        with: {version: "2.54.11"}
       - uses: actions/setup-python@v5
         with: {python-version-file: .python-version}
       - run: |
           supabase start
           supabase db reset --local
           python -m pip install -r services/api/requirements.lock
-          eval "$(supabase status -o env | sed -n '/^ANON_KEY=/p')"
-          export LOCAL_SUPABASE_ANON_KEY="$ANON_KEY"
+          LOCAL_SUPABASE_ANON_KEY=$(supabase status -o env | awk -F'"' '/^ANON_KEY=/{print $2}')
+          test -n "$LOCAL_SUPABASE_ANON_KEY"
+          echo "::add-mask::$LOCAL_SUPABASE_ANON_KEY"
+          export LOCAL_SUPABASE_ANON_KEY
           cd services/api && pytest -q tests/test_hardening.py -k anon
