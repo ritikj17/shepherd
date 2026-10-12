@@ -37,7 +37,7 @@ flowchart LR
 
 SHEPHERD is not an emergency service. Contact local emergency services directly for immediate danger. The proposed impact is a smaller disclosure and an observable handoff. Response times, safety outcomes and agency adoption have not been measured.
 
-[Three-minute walkthrough](docs/DEMO_SCRIPT.md) · [Presentation](http://localhost:3000/presentation) · [Architecture](docs/ARCHITECTURE.md) · [Test results](docs/TEST_REPORT.md) · [Audit](docs/AUDIT_REPORT.md) · [Privacy](docs/PRIVACY.md) · [Partner onboarding](docs/PARTNER_INTEGRATION.md) · [Government pilot gates](docs/GOVERNMENT_READINESS.md) · [Operations](docs/RUNBOOK.md)
+[Beginner walkthrough](docs/BEGINNER_WALKTHROUGH.md) · [Three-minute demo](docs/DEMO_SCRIPT.md) · [Live site](https://getshepherd.vercel.app) · [Environment and keys](docs/ENVIRONMENT.md) · [Documentation](docs/README.md)
 
 ![The synthetic case worker view after acknowledgement](docs/demo/case.png)
 
